@@ -1,0 +1,110 @@
+[gd_scene format=4 uid="uid://dyxre8772wjqn"]
+
+[ext_resource type="Script" uid="uid://da3pcmk2pk3jl" path="res://src/logic/level.gd" id="1_01ogk"]
+[ext_resource type="Script" uid="uid://b4gk5b3rnafkv" path="res://src/logic/hex_map.gd" id="1_2suww"]
+[ext_resource type="Texture2D" uid="uid://cuenb8nvlapv7" path="res://assets/hex1.png" id="2_o3suq"]
+[ext_resource type="Texture2D" uid="uid://bnxa8wggncbll" path="res://assets/hex128.png" id="3_6ftk4"]
+[ext_resource type="Texture2D" uid="uid://b4e7t6vaujnly" path="res://assets/hex64.png" id="4_ws56x"]
+[ext_resource type="Texture2D" uid="uid://c70l3uo3kkgxd" path="res://assets/hex80.png" id="5_mkwj7"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6ftk4"]
+texture = ExtResource("2_o3suq")
+margins = Vector2i(0, 8)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ws56x"]
+texture = ExtResource("3_6ftk4")
+margins = Vector2i(0, 64)
+texture_region_size = Vector2i(128, 128)
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+6:5/0 = 0
+7:5/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+0:7/0 = 0
+1:7/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+4:7/0 = 0
+5:7/0 = 0
+6:7/0 = 0
+7:7/0 = 0
+0:8/0 = 0
+1:8/0 = 0
+2:8/0 = 0
+3:8/0 = 0
+4:8/0 = 0
+5:8/0 = 0
+6:8/0 = 0
+7:8/0 = 0
+0:9/0 = 0
+1:9/0 = 0
+2:9/0 = 0
+3:9/0 = 0
+4:9/0 = 0
+5:9/0 = 0
+6:9/0 = 0
+7:9/0 = 0
+0:10/0 = 0
+1:10/0 = 0
+2:10/0 = 0
+3:10/0 = 0
+4:10/0 = 0
+5:10/0 = 0
+6:10/0 = 0
+7:10/0 = 0
+1:11/0 = 0
+2:11/0 = 0
+3:11/0 = 0
+4:11/0 = 0
+5:11/0 = 0
+6:11/0 = 0
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mkwj7"]
+texture = ExtResource("4_ws56x")
+margins = Vector2i(0, 32)
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yq6tr"]
+texture = ExtResource("5_mkwj7")
+margins = Vector2i(0, 40)
+texture_region_size = Vector2i(80, 80)
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_6ftk4"]
+tile_shape = 3
+tile_size = Vector2i(80, 80)
+sources/0 = SubResource("TileSetAtlasSource_6ftk4")
+sources/1 = SubResource("TileSetAtlasSource_ws56x")
+sources/2 = SubResource("TileSetAtlasSource_mkwj7")
+sources/3 = SubResource("TileSetAtlasSource_yq6tr")
+
+[node name="Level" type="Node2D" unique_id=1829866733]
+script = ExtResource("1_01ogk")
+
+[node name="HexMap" type="TileMapLayer" parent="." unique_id=1761711213]
+position = Vector2(531, -26)
+tile_map_data = PackedByteArray("AAD9/wIAAwAAAAAAAAD+/wIAAwAAAAAAAAD//wIAAwAAAAAAAAAAAAIAAwAAAAAAAAABAAIAAwAAAAAAAAACAAIAAwAAAAAAAAADAAIAAwAAAAAAAAAEAAIAAwAAAAAAAAAFAAIAAwAAAAAAAAAGAAIAAwAAAAAAAAAHAAIAAwAAAAAAAAAIAAIAAwAAAAAAAAAJAAIAAwAAAAAAAAD9/wMAAwAAAAAAAAD9/wQAAwAAAAAAAAD+/wQAAwAAAAAAAAD//wQAAwAAAAAAAAAAAAQAAwAAAAAAAAAAAAUAAwAAAAAAAAABAAQAAwAAAAAAAAABAAUAAwAAAAAAAAACAAQAAwAAAAAAAAACAAUAAwAAAAAAAAADAAQAAwAAAAAAAAAEAAQAAwAAAAAAAAAFAAQAAwAAAAAAAAAGAAQAAwAAAAAAAAAHAAQAAwAAAAAAAAAIAAQAAwAAAAAAAAAJAAQAAwAAAAAAAAAIAAMAAwAAAAAAAAAHAAMAAwAAAAAAAAAGAAMAAwAAAAAAAAD+/wMAAwAAAAAAAAD//wMAAwAAAAAAAAAAAAMAAwAAAAAAAAABAAMAAwAAAAAAAAACAAMAAwAAAAAAAAADAAMAAwAAAAAAAAAEAAMAAwAAAAAAAAAFAAMAAwAAAAAAAAAIAAUAAwAAAAAAAAAHAAUAAwAAAAAAAAAGAAUAAwAAAAAAAAAFAAUAAwAAAAAAAAAEAAUAAwAAAAAAAAADAAUAAwAAAAAAAAD//wUAAwAAAAAAAAD+/wUAAwAAAAAAAAD9/wUAAwAAAAAAAAD9/wYAAwAAAAAAAAD+/wYAAwAAAAAAAAD//wYAAwAAAAAAAAAAAAYAAwAAAAAAAAABAAYAAwAAAAAAAAACAAYAAwAAAAAAAAADAAYAAwAAAAAAAAAEAAYAAwAAAAAAAAAFAAYAAwAAAAAAAAAGAAYAAwAAAAAAAAAHAAYAAwAAAAAAAAAIAAYAAwAAAAAAAAAJAAYAAwAAAAAAAAAIAAcAAwAAAAAAAAAHAAcAAwAAAAAAAAAGAAcAAwAAAAAAAAAFAAcAAwAAAAAAAAAEAAcAAwAAAAAAAAADAAcAAwAAAAAAAAACAAcAAwAAAAAAAAABAAcAAwAAAAAAAAAAAAcAAwAAAAAAAAD//wcAAwAAAAAAAAD+/wcAAwAAAAAAAAD9/wcAAwAAAAAAAAD9/wgAAwAAAAAAAAD+/wgAAwAAAAAAAAD//wgAAwAAAAAAAAAAAAgAAwAAAAAAAAABAAgAAwAAAAAAAAACAAgAAwAAAAAAAAADAAgAAwAAAAAAAAAEAAgAAwAAAAAAAAAFAAgAAwAAAAAAAAAGAAgAAwAAAAAAAAAHAAgAAwAAAAAAAAAIAAgAAwAAAAAAAAAJAAgAAwAAAAAAAAAIAAkAAwAAAAAAAAAHAAkAAwAAAAAAAAAGAAkAAwAAAAAAAAAFAAkAAwAAAAAAAAAEAAkAAwAAAAAAAAADAAkAAwAAAAAAAAACAAkAAwAAAAAAAAABAAkAAwAAAAAAAAAAAAkAAwAAAAAAAAD//wkAAwAAAAAAAAD+/wkAAwAAAAAAAAD9/wkAAwAAAAAAAAD9/woAAwAAAAAAAAD+/woAAwAAAAAAAAD//woAAwAAAAAAAAAAAAoAAwAAAAAAAAABAAoAAwAAAAAAAAACAAoAAwAAAAAAAAADAAoAAwAAAAAAAAAEAAoAAwAAAAAAAAAFAAoAAwAAAAAAAAAGAAoAAwAAAAAAAAAHAAoAAwAAAAAAAAAIAAoAAwAAAAAAAAAJAAoAAwAAAAAAAAAIAAsAAwAAAAAAAAAHAAsAAwAAAAAAAAAGAAsAAwAAAAAAAAAFAAsAAwAAAAAAAAAEAAsAAwAAAAAAAAADAAsAAwAAAAAAAAACAAsAAwAAAAAAAAABAAsAAwAAAAAAAAAAAAsAAwAAAAAAAAD//wsAAwAAAAAAAAD+/wsAAwAAAAAAAAD9/wsAAwAAAAAAAAA=")
+tile_set = SubResource("TileSet_6ftk4")
+script = ExtResource("1_2suww")
+
+[node name="Units" type="Node2D" parent="." unique_id=1099629299]

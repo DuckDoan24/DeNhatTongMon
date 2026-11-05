@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://i6tjtydnikne"]
+
+[ext_resource type="Script" uid="uid://bjcpxywgvelqt" path="res://src/logic/unit.gd" id="1_btf8p"]
+
+[node name="Unit" type="Node2D" unique_id=1103588008]
+script = ExtResource("1_btf8p")
