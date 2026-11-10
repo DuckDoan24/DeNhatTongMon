@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="DeNhatTongMon"
-run/main_scene="uid://vic1rhe5snl2"
+run/main_scene="uid://druedm5kf7es8"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*uid://brt1oykk6yce6"
 
 [display]
 

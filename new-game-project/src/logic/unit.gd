@@ -35,14 +35,11 @@ var move_remain := move_range
 var is_dead := false
 var busy := false        # đang di chuyển hoặc tấn công
 var selected := false
-var has_moved := false     # đã dùng hành động Di chuyển trong lượt này
 
 # Khi đơn vị hết lượt thì mờ đi; sang vòng mới thì sáng lại và được di chuyển lại
 var is_taken_turn := false:
 	set(value):
 		is_taken_turn = value
-		if not value:
-			has_moved = false
 		if not is_dead:
 			modulate = Color(0.6, 0.6, 0.6) if value else Color.WHITE
 
@@ -89,6 +86,19 @@ func place(board: HexMap, new_cell: Vector2i) -> void:
 	global_position = board.cell_to_world(new_cell)
 
 
+func move_to(board: HexMap, goal: Vector2i, step_time := 0.12) -> void:
+	if goal == cell:
+		return
+	busy = true
+	if _move_tween:
+		_move_tween.kill()
+	_move_tween = create_tween()
+	_move_tween.tween_property(self, "global_position", board.cell_to_world(goal), step_time)
+	cell = goal
+	await _move_tween.finished
+	busy = false
+
+
 func move_along(board: HexMap, path: Array[Vector2i], step_time := 0.12) -> void:
 	if path.is_empty() or busy or is_dead:
 		return
@@ -101,7 +111,6 @@ func move_along(board: HexMap, path: Array[Vector2i], step_time := 0.12) -> void
 		_move_tween.tween_property(self, "global_position", board.cell_to_world(c), step_time)
 	cell = path[-1]
 	await _move_tween.finished
-	has_moved = true
 	busy = false
 
 

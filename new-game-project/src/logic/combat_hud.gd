@@ -86,8 +86,6 @@ func _build_actions(u: Unit) -> Array[int]:
 func _is_action_enabled(id: int) -> bool:
 	if unit == null or unit.is_dead or unit.busy or unit.is_taken_turn:
 		return false
-	if id == Action.MOVE:
-		return not unit.has_moved
 	return true
 
 
@@ -237,7 +235,7 @@ func _box(bg: Color, border: Color, border_w: int, radius: int = 4) -> StyleBoxF
 func _process(_delta: float) -> void:
 	var sig: Array = []
 	if unit:
-		sig = [unit.health, unit.energy, unit.has_moved,
+		sig = [unit.health, unit.energy,
 			unit.is_taken_turn, unit.busy, unit.is_dead]
 	sig.append(active_action)
 	sig.append(page)

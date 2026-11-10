@@ -3,8 +3,12 @@ extends Node2D
 
 var board: HexMap
 var cells: Array[Vector2i] = []
-var fill := Color(0.24, 0.43, 0.56, 0.35)       # lam thép trong suốt
+var fill := Color(0.24, 0.43, 0.56, 0.35)
 var outline := Color(0.24, 0.43, 0.56, 0.9)
+
+var highlight_on := false
+var highlight_cell := Vector2i.ZERO
+var highlight_color := Color.WHITE
 
 
 func show_cells(new_cells: Array[Vector2i],
@@ -21,21 +25,42 @@ func clear() -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	if board == null or board.tile_set == null or cells.is_empty():
-		return
+# Đánh dấu một ô bằng viền dày (ví dụ ô đang rê chuột khi kéo thả)
+func show_highlight(cell: Vector2i, color: Color) -> void:
+	highlight_on = true
+	highlight_cell = cell
+	highlight_color = color
+	queue_redraw()
+
+
+func clear_highlight() -> void:
+	highlight_on = false
+	queue_redraw()
+
+
+func _hex_polygon(cell: Vector2i, scale: float) -> PackedVector2Array:
 	var ts := Vector2(board.tile_set.tile_size)
-	var hw := ts.x / 2.0 * 0.92
-	var hh := ts.y / 2.0 * 0.92
-	# 6 đỉnh của hex pointy-top, thu nhỏ 8% để còn thấy đường lưới
-	var corners := PackedVector2Array([
+	var hw := ts.x / 2.0 * scale
+	var hh := ts.y / 2.0 * scale
+	var center := to_local(board.cell_to_world(cell))
+	var corners := [
 		Vector2(0, -hh), Vector2(hw, -hh / 2.0), Vector2(hw, hh / 2.0),
-		Vector2(0, hh), Vector2(-hw, hh / 2.0), Vector2(-hw, -hh / 2.0)])
+		Vector2(0, hh), Vector2(-hw, hh / 2.0), Vector2(-hw, -hh / 2.0)]
+	var poly := PackedVector2Array()
+	for p in corners:
+		poly.append(center + p)
+	return poly
+
+
+func _draw() -> void:
+	if board == null or board.tile_set == null:
+		return
 	for c in cells:
-		var center := to_local(board.cell_to_world(c))
-		var poly := PackedVector2Array()
-		for p in corners:
-			poly.append(center + p)
+		var poly := _hex_polygon(c, 0.92)
 		draw_colored_polygon(poly, fill)
 		poly.append(poly[0])
 		draw_polyline(poly, outline, 2.0)
+	if highlight_on:
+		var poly := _hex_polygon(highlight_cell, 0.96)
+		poly.append(poly[0])
+		draw_polyline(poly, highlight_color, 5.0)

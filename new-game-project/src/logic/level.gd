@@ -4,6 +4,7 @@ class_name Level
 signal unit_died(unit: Unit)
 
 @export var unit_scene: PackedScene
+@export var deploy_zone_width := 3
 
 @onready var board: HexMap = $HexMap
 @onready var unit_container: Node2D = $Units
@@ -43,6 +44,17 @@ func get_enemy_spawns() -> Array[Dictionary]:
 				"enemy_id": m.enemy_id,
 			})
 	'''
+	return out
+
+
+func get_deploy_cells() -> Array[Vector2i]:
+	var rect := board.get_used_rect()
+	var out: Array[Vector2i] = []
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.position.x + deploy_zone_width):
+			var c := Vector2i(x, y)
+			if board.is_walkable(c):
+				out.append(c)
 	return out
 
 

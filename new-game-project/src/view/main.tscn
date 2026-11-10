@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://druedm5kf7es8"]
+
+[ext_resource type="Script" uid="uid://cksg38tvbv5fc" path="res://src/logic/main.gd" id="1_8wuyu"]
+[ext_resource type="PackedScene" uid="uid://cdcekij7bvfrt" path="res://src/view/level_01.tscn" id="2_her7g"]
+[ext_resource type="PackedScene" uid="uid://d2tueglgnpthd" path="res://src/view/level_02.tscn" id="3_axpwt"]
+[ext_resource type="PackedScene" uid="uid://mwe83e5tilsb" path="res://src/view/tournament.tscn" id="4_b6yy4"]
+[ext_resource type="PackedScene" uid="uid://vic1rhe5snl2" path="res://src/view/battle.tscn" id="5_a37hy"]
+[ext_resource type="Script" uid="uid://3vffkpekp8fp" path="res://src/logic/main_menu.gd" id="6_sbibv"]
+
+[node name="Main" type="Node2D" unique_id=1423464260]
+script = ExtResource("1_8wuyu")
+levels = Array[PackedScene]([ExtResource("2_her7g"), ExtResource("3_axpwt"), ExtResource("4_b6yy4"), ExtResource("4_b6yy4"), ExtResource("4_b6yy4")])
+
+[node name="Battle" parent="." unique_id=2116519555 instance=ExtResource("5_a37hy")]
+level_scene = null
+
+[node name="MainMenu" type="CanvasLayer" parent="." unique_id=1860537000]
+script = ExtResource("6_sbibv")
