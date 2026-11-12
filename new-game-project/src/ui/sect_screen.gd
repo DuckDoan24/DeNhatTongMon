@@ -16,7 +16,7 @@ var buildings := [
 		"desc": "Nơi tưởng niệm các đệ tử đã hy sinh."},
 	{"id": "de_tu", "name": "Đệ Tử Viện", "pos": Vector2(0.734, 0.280),
 		"desc": "Danh sách đệ tử và thông tin chi tiết từng người."},
-	{"id": "tu_linh", "name": "Tụ Linh Đài", "pos": Vector2(0.253, 0.462),
+	{"id": "tu_linh", "name": "Tụ Linh Trận", "pos": Vector2(0.253, 0.462),
 		"desc": "Cho đệ tử vào tu luyện để tăng Tu vi."},
 	{"id": "dien_vo", "name": "Diễn Võ Trường", "pos": Vector2(0.770, 0.462),
 		"desc": "Cho đệ tử tập luyện công pháp để tăng độ thành thục."},
@@ -31,6 +31,8 @@ var buildings := [
 ]
 
 var window: BuildingWindow
+var recruit_window: RecruitWindow
+var hall_window: DiscipleHallWindow
 var name_label: Label
 var stones_label: Label
 var month_label: Label
@@ -45,14 +47,21 @@ func _ready() -> void:
 
 
 # Mở màn hình Tông môn (luôn đóng cửa sổ công trình đang mở nếu có)
-func open_screen() -> void:
+func _hide_windows() -> void:
 	window.visible = false
+	recruit_window.visible = false
+	hall_window.visible = false
+
+
+# Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
+func open_screen() -> void:
+	_hide_windows()
 	_refresh_info()
 	visible = true
 
 
 func close_screen() -> void:
-	window.visible = false
+	_hide_windows()
 	visible = false
 
 
@@ -114,6 +123,10 @@ func _build_ui() -> void:
 	window = BuildingWindow.new()
 	add_child(window)
 	window.extra_pressed.connect(_on_extra_pressed)
+	recruit_window = RecruitWindow.new()
+	add_child(recruit_window)
+	hall_window = DiscipleHallWindow.new()
+	add_child(hall_window)
 
 
 func _info_box(parent: Control) -> Label:
@@ -139,11 +152,18 @@ func _refresh_info() -> void:
 
 
 func _on_building_pressed(def: Dictionary) -> void:
-	# Tạm thời: Bí Cảnh và Đại Hội có thêm nút dẫn tới menu chọn màn để thử Battle
-	var extra := ""
-	if def["id"] == "bi_canh" or def["id"] == "dai_hoi":
-		extra = "Chọn màn chơi (thử nghiệm)"
-	window.open(def["id"], def["name"], def["desc"], extra)
+	match def["id"]:
+		"chieu_hien":
+			recruit_window.open_window()
+		"de_tu":
+			hall_window.open_window()
+		_:
+			# Các công trình chưa làm: cửa sổ giữ chỗ. Bí Cảnh và Đại Hội có thêm
+			# nút dẫn tới menu chọn màn để thử Battle.
+			var extra := ""
+			if def["id"] == "bi_canh" or def["id"] == "dai_hoi":
+				extra = "Chọn màn chơi (thử nghiệm)"
+			window.open(def["id"], def["name"], def["desc"], extra)
 
 
 func _on_extra_pressed(_building_id: String) -> void:
