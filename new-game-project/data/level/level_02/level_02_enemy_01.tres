@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemySpawnData" format=3 uid="uid://cep0wh3ky4f6y"]
+
+[ext_resource type="Resource" uid="uid://ckm6234wka1cg" path="res://data/enemies/linh_xa.tres" id="1_fgf0c"]
+[ext_resource type="Script" uid="uid://deq11slee81qq" path="res://src/data/enemy_spawns_data.gd" id="1_q8glf"]
+
+[resource]
+script = ExtResource("1_q8glf")
+enemy_data = ExtResource("1_fgf0c")
+spawn_position = Vector2i(15, 4)
+metadata/_custom_type_script = "uid://deq11slee81qq"

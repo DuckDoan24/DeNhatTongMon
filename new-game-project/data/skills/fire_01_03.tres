@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://cgctfduxl7y41"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_rj1i8"]
+
+[resource]
+script = ExtResource("1_rj1i8")
+id = "fire_01_03"
+display_name = "Liệt Diễm Bạo"
+description = "4, bán kính 1 Gây 100% ATK lên mục tiêu chính; kẻ địch xung quanh nhận 40% ATK và bị đẩy lùi 1 ô khỏi tâm"
+energy_cost = 35
+shape = 3
+range_cells = 4
+area_radius = 1
+knockback = 1
+required_realm = 2
+required_mastery_level = 500
+metadata/_custom_type_script = "uid://bnx31784vcleu"

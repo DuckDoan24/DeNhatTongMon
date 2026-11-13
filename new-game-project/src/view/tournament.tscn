@@ -30,6 +30,4 @@ script = ExtResource("3_2uleb")
 [node name="EnemySpawns" type="Node2D" parent="." unique_id=1071916899]
 script = ExtResource("4_gbmor")
 
-[node name="PlayerSpawns" type="Node2D" parent="." unique_id=1944530911]
-
 [node name="Units" type="Node2D" parent="." unique_id=1498766784]

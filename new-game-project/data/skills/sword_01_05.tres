@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://ckvrwbgo0k0br"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_djbm7"]
+
+[resource]
+script = ExtResource("1_djbm7")
+id = "sword_01_05"
+display_name = "Vạn Kiếm Quy Tông"
+description = "Sáu đòn liên tiếp, mỗi đòn 100%
+ATK"
+energy_cost = 50
+hits = 6
+required_realm = 5
+required_mastery_level = 1625
+metadata/_custom_type_script = "uid://bnx31784vcleu"

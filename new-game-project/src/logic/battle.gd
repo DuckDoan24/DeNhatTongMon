@@ -9,16 +9,6 @@ signal unit_died(unit: Unit)
 
 @onready var level_container: Node2D = $LevelContainer
 
-var enemy_types := {
-	"yeu_lang": {
-		"display_name": "Yêu Lang", "max_health": 70, "strength": 15,
-		"move_range": 5, "attack_range": 1,
-		"ai_profile": Unit.AIProfile.AGGRESSIVE, "color": Color("#C0392B")},
-	"linh_xa": {
-		"display_name": "Linh Xà", "max_health": 55, "strength": 20,
-		"move_range": 3, "attack_range": 3,
-		"ai_profile": Unit.AIProfile.KEEP_DISTANCE, "color": Color("#8E1B1B")},
-}
 var player_names := ["Lăng Phong", "Hàn Nguyệt", "Mộ Tuyết"]
 
 var move_fill := Color(0.24, 0.43, 0.56, 0.35)
@@ -106,30 +96,14 @@ func _spawn_units() -> void:
 	for i in mini(cells.size(), members.size()):
 		level.spawn_unit(cells[i], Unit.Team.PLAYER, members[i].to_unit_props())
 	for s in level.get_enemy_spawns():
-		level.spawn_unit(s["cell"], Unit.Team.ENEMY, enemy_types[s["enemy_id"]])
+		level.spawn_unit(s["cell"], Unit.Team.ENEMY, s["enemy"].to_unit_props())
 
 
 # Vị trí ban đầu: marker trong PlayerSpawns nếu nằm trong vùng xếp quân, thiếu thì lấy
 # các ô gần giữa vùng xếp quân
 func _initial_cells(count: int) -> Array[Vector2i]:
-	var zone := level.get_deploy_cells()
-	var out: Array[Vector2i] = []
-	for c in level.get_player_spawn_cells():
-		if out.size() < count and zone.has(c) and not out.has(c):
-			out.append(c)
-	var center := Vector2.ZERO
-	for c in zone:
-		center += Vector2(c)
-	center /= maxf(1.0, zone.size())
-	var rest := zone.duplicate()
-	rest.sort_custom(func(a, b):
-		return Vector2(a).distance_squared_to(center) < Vector2(b).distance_squared_to(center))
-	for c in rest:
-		if out.size() >= count:
-			break
-		if not out.has(c):
-			out.append(c)
-	return out
+	var cells: Array[Vector2i] = [Vector2i(5, 6), Vector2i(5, 7), Vector2i(5, 8)]
+	return cells
 
 
 # ---------- Xếp quân ----------

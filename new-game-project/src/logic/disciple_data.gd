@@ -12,6 +12,9 @@ const QUALITY_WEIGHTS := [25, 50, 20, 4, 1]          # tỉ lệ xuất hiện (
 const REALM_NAMES := [
 	"Luyện Khí Sơ kỳ", "Luyện Khí Trung kỳ", "Luyện Khí Hậu kỳ",
 	"Trúc Cơ Sơ kỳ", "Trúc Cơ Trung kỳ", "Trúc Cơ Hậu kỳ",
+	"Kim Đan Sơ kỳ", "Kim Đan Trung kỳ", "Kim Đan Hậu kỳ",
+	"Nguyên Anh Sơ kỳ", "Nguyên Anh Trung kỳ", "Nguyên Anh Hậu kỳ",
+	"Hóa Thần Sơ kỳ", "Hóa Thần Trung kỳ", "Hóa Thần Hậu kỳ",
 ]
 const REALM_THRESHOLDS := [0, 300, 690, 1230, 1680, 2265]   # tu vi cần tích lũy, theo GDD
 

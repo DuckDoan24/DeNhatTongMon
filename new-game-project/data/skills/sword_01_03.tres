@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://c8rhk28vytehp"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_aajw0"]
+
+[resource]
+script = ExtResource("1_aajw0")
+id = "sword_01_03"
+display_name = "Liên Hoàn Kiếm"
+description = "Hai đòn liên tiếp, mỗi đòn 60%
+ATK; đòn hai đẩy lùi 1
+
+"
+energy_cost = 20
+damage_ratio = 0.6
+hits = 2
+knockback = 1
+required_realm = 2
+required_mastery_level = 500
+metadata/_custom_type_script = "uid://bnx31784vcleu"

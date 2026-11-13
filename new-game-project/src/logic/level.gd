@@ -5,6 +5,7 @@ signal unit_died(unit: Unit)
 
 @export var unit_scene: PackedScene
 @export var deploy_zone_width := 3
+@export var level_data: LevelData
 
 @onready var board: HexMap = $HexMap
 @onready var unit_container: Node2D = $Units
@@ -20,30 +21,15 @@ func _ready() -> void:
 	move_child(overlay, board.get_index() + 1)
 
 
-# ---------- Điểm spawn (Marker2D đặt trong editor) ----------
-func get_player_spawn_cells() -> Array[Vector2i]:
-	var cells: Array[Vector2i] = [Vector2i(6, 2), Vector2i(7, 3), Vector2i(6, 4)]
-	'''
-	for m in $PlayerSpawns.get_children():
-		cells.append(board.world_to_cell(m.global_position))
-	'''
-	return cells
-
-
+# ---------- Điểm spawn ----------
 # Trả về danh sách {"cell": Vector2i, "enemy_id": String}
 func get_enemy_spawns() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.append({"cell": Vector2i(15, 2), "enemy_id": "yeu_lang"})
-	out.append({"cell": Vector2i(15, 4), "enemy_id": "yeu_lang"})
-	out.append({"cell": Vector2i(15, 6), "enemy_id": "yeu_lang"})
-	'''
-	for m in $EnemySpawns.get_children():
-		if m is EnemySpawn:
-			out.append({
-				"cell": board.world_to_cell(m.global_position),
-				"enemy_id": m.enemy_id,
-			})
-	'''
+	for m in level_data.enemy_spawns:
+		if m is EnemySpawnData:
+			out.append({"cell": m.spawn_position, "enemy": m.enemy_data})
+		else:
+			push_warning("Marker %s chưa gán EnemyData" % m.name)
 	return out
 
 

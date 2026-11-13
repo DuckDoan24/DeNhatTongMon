@@ -33,6 +33,9 @@ var buildings := [
 var window: BuildingWindow
 var recruit_window: RecruitWindow
 var hall_window: DiscipleHallWindow
+var tu_linh_window: TrainingWindow
+var dien_vo_window: TrainingWindow
+
 var name_label: Label
 var stones_label: Label
 var month_label: Label
@@ -51,6 +54,8 @@ func _hide_windows() -> void:
 	window.visible = false
 	recruit_window.visible = false
 	hall_window.visible = false
+	tu_linh_window.visible = false
+	dien_vo_window.visible = false
 
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
@@ -127,6 +132,10 @@ func _build_ui() -> void:
 	add_child(recruit_window)
 	hall_window = DiscipleHallWindow.new()
 	add_child(hall_window)
+	tu_linh_window = TrainingWindow.new("tu_linh")
+	add_child(tu_linh_window)
+	dien_vo_window = TrainingWindow.new("dien_vo")
+	add_child(dien_vo_window)
 
 
 func _info_box(parent: Control) -> Label:
@@ -157,6 +166,10 @@ func _on_building_pressed(def: Dictionary) -> void:
 			recruit_window.open_window()
 		"de_tu":
 			hall_window.open_window()
+		"tu_linh":
+			tu_linh_window.open_window()
+		"dien_vo":
+			dien_vo_window.open_window()
 		_:
 			# Các công trình chưa làm: cửa sổ giữ chỗ. Bí Cảnh và Đại Hội có thêm
 			# nút dẫn tới menu chọn màn để thử Battle.

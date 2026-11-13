@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechniqueData" format=3 uid="uid://ftp0x1jvloyj"]
+
+[ext_resource type="Script" uid="uid://ds64tv7l4ku1j" path="res://src/data/technique_data.gd" id="1_slc3r"]
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="2_gvcq3"]
+[ext_resource type="Resource" uid="uid://bvlonhp2kv3t5" path="res://data/skills/fire_01_01.tres" id="3_t3md7"]
+[ext_resource type="Resource" uid="uid://b50bibvfbrl4m" path="res://data/skills/fire_01_02.tres" id="4_bkyi6"]
+[ext_resource type="Resource" uid="uid://cgctfduxl7y41" path="res://data/skills/fire_01_03.tres" id="5_3co2t"]
+[ext_resource type="Resource" uid="uid://dnyodu3ne0n4u" path="res://data/skills/fire_01_04.tres" id="6_xkn27"]
+[ext_resource type="Resource" uid="uid://dmwui6hq6v6ey" path="res://data/skills/fire_01_05.tres" id="7_tl7e6"]
+
+[resource]
+script = ExtResource("1_slc3r")
+id = "fire_01"
+display_name = "Xích Viêm Công"
+school = "Hỏa tu"
+skills = Array[ExtResource("2_gvcq3")]([ExtResource("3_t3md7"), ExtResource("4_bkyi6"), ExtResource("5_3co2t"), ExtResource("6_xkn27"), ExtResource("7_tl7e6")])
+metadata/_custom_type_script = "uid://ds64tv7l4ku1j"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://c8teein1507o8"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_6sutu"]
+
+[resource]
+script = ExtResource("1_6sutu")
+id = "sword_01_04"
+display_name = "Kiếm Ảnh Truy Hồn"
+description = "Xuyên qua và đánh mọi đơn vị trên đường với 100% ATK, đáp xuống ô trống cuối
+"
+energy_cost = 30
+shape = 5
+range_cells = 4
+pierce = true
+required_realm = 4
+required_mastery_level = 950
+metadata/_custom_type_script = "uid://bnx31784vcleu"

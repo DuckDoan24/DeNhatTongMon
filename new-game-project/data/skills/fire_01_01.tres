@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bvlonhp2kv3t5"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_dmbqo"]
+
+[resource]
+script = ExtResource("1_dmbqo")
+id = "fire_01_01"
+display_name = "Hỏa Cầu Thuật"
+description = "80% ATK, gây thiêu đốt với sát
+thương 10% ATK trong 3 lượt"
+energy_cost = 10
+shape = 2
+damage_ratio = 0.8
+burn_ratio = 0.1
+burn_turns = 3
+metadata/_custom_type_script = "uid://bnx31784vcleu"

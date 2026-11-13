@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cm4ddny0goixl"]
+
+[ext_resource type="Script" uid="uid://5c56e7sarsd1" path="res://src/data/enemy_data.gd" id="1_e7dob"]
+
+[resource]
+script = ExtResource("1_e7dob")
+id = "yeu_lang"
+display_name = "Yêu Lang"
+max_health = 40
+strength = 15
+metadata/_custom_type_script = "uid://5c56e7sarsd1"

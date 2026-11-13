@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://b3s843qg0nou1"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_s6t0j"]
+
+[resource]
+script = ExtResource("1_s6t0j")
+id = "sword_01_01"
+display_name = "Phá Không Trảm"
+description = "100% ATK, đẩy lùi 2"
+energy_cost = 10
+knockback = 2
+metadata/_custom_type_script = "uid://bnx31784vcleu"

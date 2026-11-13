@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ckm6234wka1cg"]
+
+[ext_resource type="Script" uid="uid://5c56e7sarsd1" path="res://src/data/enemy_data.gd" id="1_64u7e"]
+
+[resource]
+script = ExtResource("1_64u7e")
+id = "linh_xa"
+display_name = "Linh Xà"
+max_health = 50
+strength = 20
+move_range = 3
+attack_range = 3
+ai_profile = 2
+metadata/_custom_type_script = "uid://5c56e7sarsd1"

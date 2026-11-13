@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://b50bibvfbrl4m"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_g21gy"]
+
+[resource]
+script = ExtResource("1_g21gy")
+id = "fire_01_02"
+display_name = "Hỏa Tường"
+description = "Tạo 3 ô lửa liền kề, tồn tại 2 lượt;
+gây sát thương 50% ATK cho kẻ
+địch đi qua"
+energy_cost = 20
+range_cells = 3
+damage_ratio = 0.5
+required_realm = 1
+required_mastery_level = 200
+metadata/_custom_type_script = "uid://bnx31784vcleu"

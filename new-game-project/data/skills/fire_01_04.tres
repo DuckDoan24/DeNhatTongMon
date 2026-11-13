@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dnyodu3ne0n4u"]
+
+[ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_t45ln"]
+
+[resource]
+script = ExtResource("1_t45ln")
+id = "fire_01_04"
+display_name = "Viêm Long Quyển"
+description = "80% ATK, xuyên và thiêu đốt mọi
+mục tiêu trên đường với 10% ATK
+trong 5 lượt"
+energy_cost = 45
+shape = 1
+range_cells = 5
+damage_ratio = 0.8
+pierce = true
+burn_ratio = 0.1
+burn_turns = 5
+required_realm = 4
+required_mastery_level = 950
+metadata/_custom_type_script = "uid://bnx31784vcleu"
