@@ -32,10 +32,17 @@ func _build_content(parent: VBoxContainer) -> void:
 	list.item_selected.connect(_on_item_selected)
 	body.add_child(list)
 
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.custom_minimum_size = Vector2(520, 0)
+	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(detail_scroll)
+
 	detail = VBoxContainer.new()
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override("separation", 10)
-	body.add_child(detail)
+	detail_scroll.add_child(detail)
 
 	_add_upgrade_footer("de_tu")
 
@@ -90,17 +97,18 @@ func _show_detail() -> void:
 
 	if selected == null:
 		detail.add_child(_label("Chưa có đệ tử nào. Hãy đến Chiêu Hiền Đường để chiêu mộ.",
-			20, UiStyle.MIST))
+			20, UiStyle.MIST, true))
 		return
 	var d := selected
 
-	# Đầu trang: avatar, tên, hệ phái, tư chất
+	# Đầu trang: avatar bên trái, tên và hệ phái bên phải
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	detail.add_child(head)
 
 	var av := PanelContainer.new()
 	av.custom_minimum_size = Vector2(96, 96)
+	av.size_flags_vertical = Control.SIZE_SHRINK_BEGIN       # không bị kéo cao
 	av.add_theme_stylebox_override("panel", UiStyle.flat(d.color, UiStyle.INK, 3, 8))
 	var initial := Label.new()
 	initial.text = d.display_name.left(1)
@@ -114,6 +122,7 @@ func _show_detail() -> void:
 	head.add_child(av)
 
 	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL    # chiếm phần ngang còn lại
 	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(names)
 	names.add_child(_label(d.display_name, 32, UiStyle.INK))
@@ -133,29 +142,41 @@ func _show_detail() -> void:
 	detail.add_child(_make_bar(d.cultivation_points, bar_max, bar_text))
 	if nxt >= 0 and d.cultivation_points >= nxt:
 		detail.add_child(_label("Đã đủ tu vi, cần vật phẩm đột phá để lên cảnh giới tiếp theo.",
-			16, UiStyle.MIST))
+			16, UiStyle.MIST, true))
 
-	# Chỉ số
+	# Chỉ số: lưới 2 cột
 	detail.add_child(HSeparator.new())
-	detail.add_child(_label("Máu: %d" % d.max_health, 20, UiStyle.INK))
-	detail.add_child(_label("Sức mạnh: %d" % d.strength, 20, UiStyle.INK))
-	detail.add_child(_label("Linh lực: %d" % d.max_energy, 20, UiStyle.INK))
-	detail.add_child(_label("Bước di chuyển: %d" % d.move_range, 20, UiStyle.INK))
-	detail.add_child(_label("Tầm đánh thường: %d" % d.attack_range, 20, UiStyle.INK))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 6)
+	detail.add_child(grid)
+	var stats := [
+		["Máu", d.max_health],
+		["Sức mạnh", d.strength],
+		["Linh lực", d.max_energy],
+		["Bước di chuyển", d.move_range],
+		["Tầm đánh thường", d.attack_range],
+	]
+	for s in stats:
+		var cell := _label("%s: %d" % [s[0], s[1]], 20, UiStyle.INK)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(cell)
 
 	# Trạng thái và công pháp
 	detail.add_child(HSeparator.new())
-	detail.add_child(_label("Trạng thái: %s" % (d.injury if d.injury != "" else "Khỏe mạnh"),
-		20, UiStyle.INK))
 	detail.add_child(_label("Công pháp: (sẽ làm sau)", 18, UiStyle.MIST))
 
 
-func _label(text: String, size: int, color: Color) -> Label:
+# wrap = true chỉ dùng cho câu dài đứng riêng một dòng (cần có chiều rộng của cha để ngắt dòng)
+func _label(text: String, size: int, color: Color, wrap: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
 

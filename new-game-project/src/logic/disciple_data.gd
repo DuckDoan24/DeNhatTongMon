@@ -42,13 +42,16 @@ const GIVEN_NAMES := ["Phong", "Nguyệt", "Tuyết", "Dật", "Hà", "Vân", "S
 @export var attack_range := 1
 @export var color := Color("#3E6D8E")
 @export var avatar: Texture2D
-
+#Fix:
 # --- Trạng thái lâu dài (sống qua nhiều trận, sau này đưa vào file lưu) ---
 var id := 0
 var alive := true
 var realm_index := 0          # 0..5 (Luyện Khí Sơ kỳ ... Trúc Cơ Hậu kỳ)
 var cultivation_points := 0   # Tu vi
-var injury := ""              # "", "Ngoại thương", "Tổn thương đan điền"
+var skills: Array[String] = [] # Chứa Id kỹ năng đã mở khóa
+var pending_skills: Array[String] = [] # Chứa Id kỹ năng đã đạt điểm thành thục nhưng chưa đạt tu vi
+var masteries: Dictionary[String, int] = {} # Id công pháp: Điểm thành thục
+var injury := ""              #Fix: có thể chuyển thành bool ? # "", "Ngoại thương", "Tổn thương đan điền"
 
 
 # ---------- Tạo đệ tử ----------
@@ -108,7 +111,6 @@ static func realm_multiplier(index: int) -> float:
 
 
 # ---------- Chỉ số ----------
-
 # Chỉ số = Base × T(tư chất) × M(tu vi) × C(hệ phái). Base: Máu 100, Sức mạnh 25, Linh lực 50.
 func recompute_stats() -> void:
 	var t: float = QUALITY_MULT[quality]
@@ -141,6 +143,32 @@ func next_realm_threshold() -> int:
 	if realm_index + 1 >= REALM_THRESHOLDS.size():
 		return -1
 	return REALM_THRESHOLDS[realm_index + 1]
+
+
+# ---------- Tu luyện ----------
+func train_technique(tech_id: String, point: int):
+	masteries[tech_id] = masteries.get(tech_id) + point
+	unlock_skills(tech_id)
+
+
+func unlock_skills(tech_id: String):
+	var technique_data = Db.technique(tech_id)
+	for skill in technique_data.unlocked_skills(masteries[tech_id], realm_index):
+		if skill not in skills:
+			skills.append(skill.id)
+
+
+func train_realm(point: int):
+	cultivation_points += point
+	var nxt := next_realm_threshold()
+	if nxt >= 0:       # đủ điểm thì dừng ở mốc, chờ vật phẩm đột phá
+		cultivation_points = mini(cultivation_points, nxt)
+
+
+func to_next_realm():
+	realm_index += 1
+	for tech_id in masteries.keys():
+		unlock_skills(tech_id)
 
 
 # Thuộc tính đặt cho Unit khi spawn (khóa trùng tên biến của Unit)

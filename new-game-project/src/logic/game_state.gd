@@ -50,7 +50,6 @@ var building_levels := {
 }
 var sect_schools: Array[String] = ["Kiếm thuật"]        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
 var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # tạm: sở hữu cả hai để thử
-var mastery := {}          #Fix: Lưu quá trình học công pháp trong từng DiscipleData # {id đệ tử: {id công pháp: điểm thành thục}} 
 var training_slots := {}   # {id công trình: Array[{"disciple": DiscipleData hoặc null, "technique": String}]}
 var roster: Array[DiscipleData] = []        # đệ tử còn sống
 var fallen: Array[DiscipleData] = []        # đã hy sinh (cho Linh Vị Đường)
@@ -211,7 +210,7 @@ func techniques_for(d: DiscipleData) -> Array:
 
 
 func get_mastery(d: DiscipleData, tech_id: String) -> int:
-	return int(mastery.get(d.id, {}).get(tech_id, 0))
+	return d.masteries.get(tech_id)
 
 
 # Điểm nhận được khi sang tháng (xem trước)
@@ -266,18 +265,13 @@ func apply_training() -> void:
 		var d: DiscipleData = slot["disciple"]
 		if d == null:
 			continue
-		d.cultivation_points += preview_tu_vi(d)
-		var nxt := d.next_realm_threshold()
-		if nxt >= 0:       # đủ điểm thì dừng ở mốc, chờ vật phẩm đột phá
-			d.cultivation_points = mini(d.cultivation_points, nxt)
+		d.train_realm(preview_tu_vi(d))
 	for slot in training_slots["dien_vo"]:
 		var d: DiscipleData = slot["disciple"]
 		var tech: String = slot["technique"]
 		if d == null or tech == "":
 			continue
-		var m: Dictionary = mastery.get(d.id, {})
-		m[tech] = int(m.get(tech, 0)) + preview_mastery(d)
-		mastery[d.id] = m
+		d.train_technique(tech, preview_mastery(d))
 	_init_training()
 	training_changed.emit()
 	roster_changed.emit()
