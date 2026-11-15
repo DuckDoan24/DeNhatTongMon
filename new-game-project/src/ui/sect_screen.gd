@@ -6,7 +6,6 @@ signal level_menu_requested     # tạm thời: mở menu chọn màn để th�
 const BUTTON_SIZE := Vector2(270, 64)
 const INFO_SIZE := Vector2(260, 56)
 const MARGIN := 20.0
-const TONG_CHU_WINDOW := preload("res://src/view/ui/tong_chu_window.tscn")
 
 var tong_chu_window: TongChuWindow
 # Tâm của mỗi nút theo tỉ lệ (0..1) so với màn hình, lấy từ bản phác bố cục.
@@ -139,7 +138,7 @@ func _build_ui() -> void:
 	add_child(tu_linh_window)
 	dien_vo_window = TrainingWindow.new("dien_vo")
 	add_child(dien_vo_window)
-	tong_chu_window = TONG_CHU_WINDOW.instantiate()
+	tong_chu_window = TongChuWindow.new()
 	add_child(tong_chu_window)
 
 func _info_box(parent: Control) -> Label:

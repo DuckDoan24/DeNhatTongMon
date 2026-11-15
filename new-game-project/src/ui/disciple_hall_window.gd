@@ -264,7 +264,7 @@ func _make_skill_box(skill: SkillData, i: int, d: DiscipleData, level: int) -> C
 
 # Thanh dưới cùng: tiến trình thành thục. Chia thành 5 đoạn đều nhau, thẳng hàng với 5 ô kỹ năng.
 func _make_mastery_bar(tid: String, points: int) -> ProgressBar:
-	var thresholds: Array = Db.technique(tid).mastery_thresholds
+	var thresholds: Array = TechniqueData.MASTERY_THRESHOLDS
 	var level := Db.technique(tid).level_index(points)
 	var progress := 1.0
 	var tip := ""
