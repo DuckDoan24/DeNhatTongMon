@@ -147,7 +147,7 @@ func next_realm_threshold() -> int:
 
 # ---------- Tu luyện ----------
 func train_technique(tech_id: String, point: int):
-	masteries[tech_id] = masteries.get(tech_id) + point
+	masteries[tech_id] = masteries.get(tech_id, 0) + point
 	unlock_skills(tech_id)
 
 

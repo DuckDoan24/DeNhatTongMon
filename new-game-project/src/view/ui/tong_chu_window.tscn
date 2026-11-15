@@ -1,0 +1,138 @@
+[gd_scene format=3 uid="uid://bvxo6roqylrnl"]
+
+[ext_resource type="Script" uid="uid://fkqqd5a3m0tb" path="res://src/ui/tong_chu_window.gd" id="1_wghac"]
+
+[node name="TongChuWindow" type="Control" unique_id=886054049]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wghac")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1879752115]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1911726681]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=2058783585]
+custom_minimum_size = Vector2(1000, 640)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1769453726]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=1111288169]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox" unique_id=1609875156]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Tông Chủ Đại Điện"
+
+[node name="HSeparator" type="HSeparator" parent="Center/Panel/Margin/VBox" unique_id=1233003820]
+layout_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/VBox" unique_id=1677589854]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 1
+
+[node name="TongQuan" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=1677442073]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 0
+
+[node name="OverviewVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/TongQuan" unique_id=1611113059]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Margin/VBox/Tabs/TongQuan/OverviewVBox" unique_id=296319302]
+layout_mode = 2
+text = "Thông tin chung"
+
+[node name="OverviewBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/TongQuan/OverviewVBox" unique_id=1884541033]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Center/Panel/Margin/VBox/Tabs/TongQuan/OverviewVBox" unique_id=1002064069]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Center/Panel/Margin/VBox/Tabs/TongQuan/OverviewVBox" unique_id=1661438697]
+layout_mode = 2
+text = "Cấp công trình"
+
+[node name="BuildingBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/TongQuan/OverviewVBox" unique_id=240909597]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VatPham" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=1388023778]
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 1
+
+[node name="ItemVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/VatPham" unique_id=1243166761]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemEmpty" type="Label" parent="Center/Panel/Margin/VBox/Tabs/VatPham/ItemVBox" unique_id=439897761]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Chưa có vật phẩm nào"
+
+[node name="ItemBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/VatPham/ItemVBox" unique_id=991046245]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CongPhap" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=1750387805]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+metadata/_tab_index = 2
+
+[node name="TechVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/CongPhap" unique_id=990273952]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TechEmpty" type="Label" parent="Center/Panel/Margin/VBox/Tabs/CongPhap/TechVBox" unique_id=1497307463]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Chưa sở hữu công pháp nào"
+
+[node name="TechBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/CongPhap/TechVBox" unique_id=759870542]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Center/Panel/Margin/VBox" unique_id=1122196245]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox/Footer" unique_id=600684499]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Margin/VBox/Footer" unique_id=1090096071]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(162, 52)
+layout_mode = 2
+text = "Đóng"
+
+[connection signal="pressed" from="Center/Panel/Margin/VBox/Footer/CloseButton" to="." method="_on_close_button_pressed"]

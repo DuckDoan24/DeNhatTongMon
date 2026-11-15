@@ -6,7 +6,9 @@ signal level_menu_requested     # tạm thời: mở menu chọn màn để th�
 const BUTTON_SIZE := Vector2(270, 64)
 const INFO_SIZE := Vector2(260, 56)
 const MARGIN := 20.0
+const TONG_CHU_WINDOW := preload("res://src/view/ui/tong_chu_window.tscn")
 
+var tong_chu_window: TongChuWindow
 # Tâm của mỗi nút theo tỉ lệ (0..1) so với màn hình, lấy từ bản phác bố cục.
 # Muốn đổi tên hoặc dời công trình thì sửa ở đây.
 var buildings := [
@@ -56,6 +58,7 @@ func _hide_windows() -> void:
 	hall_window.visible = false
 	tu_linh_window.visible = false
 	dien_vo_window.visible = false
+	tong_chu_window.visible = false
 
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
@@ -136,7 +139,8 @@ func _build_ui() -> void:
 	add_child(tu_linh_window)
 	dien_vo_window = TrainingWindow.new("dien_vo")
 	add_child(dien_vo_window)
-
+	tong_chu_window = TONG_CHU_WINDOW.instantiate()
+	add_child(tong_chu_window)
 
 func _info_box(parent: Control) -> Label:
 	var panel := PanelContainer.new()
@@ -170,6 +174,8 @@ func _on_building_pressed(def: Dictionary) -> void:
 			tu_linh_window.open_window()
 		"dien_vo":
 			dien_vo_window.open_window()
+		"tong_chu":
+			tong_chu_window.open_window()
 		_:
 			# Các công trình chưa làm: cửa sổ giữ chỗ. Bí Cảnh và Đại Hội có thêm
 			# nút dẫn tới menu chọn màn để thử Battle.

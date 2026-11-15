@@ -50,6 +50,7 @@ var building_levels := {
 }
 var sect_schools: Array[String] = ["Kiếm thuật"]        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
 var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # tạm: sở hữu cả hai để thử
+var inventory := {"tu_khi_dan": 3, "dot_pha_dan": 1}      # {id vật phẩm: số lượng}, tạm để thử
 var training_slots := {}   # {id công trình: Array[{"disciple": DiscipleData hoặc null, "technique": String}]}
 var roster: Array[DiscipleData] = []        # đệ tử còn sống
 var fallen: Array[DiscipleData] = []        # đã hy sinh (cho Linh Vị Đường)
@@ -210,7 +211,7 @@ func techniques_for(d: DiscipleData) -> Array:
 
 
 func get_mastery(d: DiscipleData, tech_id: String) -> int:
-	return d.masteries.get(tech_id)
+	return d.masteries.get(tech_id, 0)
 
 
 # Điểm nhận được khi sang tháng (xem trước)

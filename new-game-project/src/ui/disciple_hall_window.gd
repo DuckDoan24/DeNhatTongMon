@@ -1,6 +1,9 @@
 class_name DiscipleHallWindow
 extends BaseWindow
 
+const TECH_BOX := 64      
+const SKILL_BOX := 48     
+
 var info_label: Label
 var list: ItemList
 var detail: VBoxContainer
@@ -163,9 +166,8 @@ func _show_detail() -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(cell)
 
-	# Trạng thái và công pháp
-	detail.add_child(HSeparator.new())
-	detail.add_child(_label("Công pháp: (sẽ làm sau)", 18, UiStyle.MIST))
+	# Công pháp
+	_add_technique_rows(d)
 
 
 # wrap = true chỉ dùng cho câu dài đứng riêng một dòng (cần có chiều rộng của cha để ngắt dòng)
@@ -178,6 +180,139 @@ func _label(text: String, size: int, color: Color, wrap: bool = false) -> Label:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
+
+
+# ---------- Công pháp đệ tử đã luyện ----------
+
+func _add_technique_rows(d: DiscipleData) -> void:
+	detail.add_child(HSeparator.new())
+	detail.add_child(_label("Công pháp", 20, UiStyle.INK))
+	var learned: Dictionary = d.masteries
+	if learned.is_empty():
+		detail.add_child(_label("Chưa luyện công pháp nào.", 18, UiStyle.MIST, true))
+		return
+	for tid in learned:
+		detail.add_child(_make_technique_row(d, tid, int(learned[tid])))
+
+
+# Một hàng: [icon công pháp] + (5 ô kỹ năng phía trên, thanh thành thục phía dưới)
+func _make_technique_row(d: DiscipleData, tid: String, points: int) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+
+	var tech_box := _make_square(TECH_BOX, Db.technique(tid).short_name, 14,
+		Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK)
+	tech_box.size_flags_vertical = Control.SIZE_SHRINK_END      # đặt thấp hơn hàng kỹ năng, như hình
+	tech_box.tooltip_text = "%s\n%s\n%s (%d điểm thành thục)" % [
+		Db.technique(tid).display_name, Db.technique(tid).school,
+		Db.technique(tid).level_name(points), points]
+	row.add_child(tech_box)
+
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	row.add_child(right)
+
+	# 5 ô kỹ năng chia đều chiều ngang
+	var skills_row := HBoxContainer.new()
+	skills_row.add_theme_constant_override("separation", 0)
+	right.add_child(skills_row)
+	var skills := _skills_of(tid)
+	var level := Db.technique(tid).level_index(points)
+	for i in 5:
+		var column := CenterContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		skills_row.add_child(column)
+		var skill: SkillData = skills[i]
+		column.add_child(_make_skill_box(skill, i, d, level))
+
+	right.add_child(_make_mastery_bar(tid, points))
+	return row
+
+
+# Nếu bạn đã chuyển công pháp sang .tres, đọc từ Db ở đây (xem ghi chú bên dưới)
+func _skills_of(tid: String) -> Array:
+	return Db.technique(tid).skills
+
+
+func _make_skill_box(skill: SkillData, i: int, d: DiscipleData, level: int) -> Control:
+	var realm_need := skill.required_realm
+	var realm_ok := d.realm_index >= realm_need
+	var level_ok := level >= i
+	var unlocked := realm_ok and level_ok
+	var skill_name := skill.display_name
+
+	var box := _make_square(SKILL_BOX, _initials(skill_name), 16,
+		Color("#FBF4E4") if unlocked else UiStyle.PAPER_DARK,
+		d.color if unlocked else UiStyle.MIST,
+		UiStyle.INK if unlocked else UiStyle.MIST)
+
+	var tip := skill_name
+	if skill.energy_cost:
+		tip += "\nLinh lực: %d" % skill.energy_cost
+	if unlocked:
+		tip += "\nĐã mở khóa"
+	else:
+		tip += "\nChưa mở khóa. Cần đủ cả hai điều kiện:"
+		tip += "\n  • Cảnh giới %s (%s)" % [
+			DiscipleData.REALM_NAMES[realm_need], "đạt" if realm_ok else "chưa đạt"]
+		tip += "\n  • Thành thục %s (%s)" % [
+			TechniqueData.LEVEL_NAMES[i], "đạt" if level_ok else "chưa đạt"]
+	box.tooltip_text = tip
+	return box
+
+
+# Thanh dưới cùng: tiến trình thành thục. Chia thành 5 đoạn đều nhau, thẳng hàng với 5 ô kỹ năng.
+func _make_mastery_bar(tid: String, points: int) -> ProgressBar:
+	var thresholds: Array = Db.technique(tid).mastery_thresholds
+	var level := Db.technique(tid).level_index(points)
+	var progress := 1.0
+	var tip := ""
+	if level >= thresholds.size() - 1:
+		tip = "Thành thục: %s\n%d điểm (cấp cao nhất)" % [Db.technique(tid).level_name(points), points]
+	else:
+		var cur: int = thresholds[level]
+		var nxt: int = thresholds[level + 1]
+		progress = float(points - cur) / float(nxt - cur)
+		tip = "Thành thục: %s\n%d / %d điểm để lên %s" % [
+			Db.technique(tid).level_name(points), points, nxt, Db.technique(tid).LEVEL_NAMES[level + 1]]
+
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 14)
+	bar.show_percentage = false
+	bar.min_value = 0.0
+	bar.max_value = float(thresholds.size())          # 5 đoạn
+	bar.value = float(level) + progress
+	bar.mouse_filter = Control.MOUSE_FILTER_STOP      # để hiện tooltip
+	bar.tooltip_text = tip
+	bar.add_theme_stylebox_override("background", UiStyle.flat(UiStyle.INK, UiStyle.INK, 2, 3))
+	bar.add_theme_stylebox_override("fill", UiStyle.flat(UiStyle.GOLD, UiStyle.GOLD, 0, 3))
+	return bar
+
+
+# Ô vuông có chữ ở giữa. Khi có asset, thay Label bằng TextureRect trong hàm này.
+func _make_square(box_size: int, text: String, font_size: int,
+		bg: Color, border: Color, font_color: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(box_size, box_size)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP         # để hiện tooltip
+	p.add_theme_stylebox_override("panel", UiStyle.flat(bg, border, 3, 6))
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", font_color)
+	p.add_child(l)
+	return p
+
+
+# Chữ cái đầu mỗi từ: "Phá Không Trảm" -> "PKT" (tạm thay icon)
+func _initials(text: String) -> String:
+	var out := ""
+	for w in text.split(" ", false):
+		out += w.left(1).to_upper()
+	return out
 
 
 func _make_bar(value: float, max_value: float, text: String) -> ProgressBar:
