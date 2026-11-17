@@ -25,20 +25,21 @@ var screen: Screen = Screen.START
 func _ready() -> void:
 	menu.setup(level_names, levels)
 	menu.level_chosen.connect(_on_level_chosen)
-
+	
 	sect = SectScreen.new()
 	add_child(sect)
 	sect.level_menu_requested.connect(func(): _show_screen(Screen.LEVELS))
-
+	sect.tournament_fight_requested.connect(func(round_index: int): _on_level_chosen(2 + round_index))
+	
 	start_menu = StartMenu.new()
 	add_child(start_menu)
 	start_menu.start_pressed.connect(func(): _show_screen(Screen.SECT))
-
+	
 	team_select = TeamSelect.new()
 	add_child(team_select)
 	team_select.confirmed.connect(_on_team_confirmed)
 	team_select.cancelled.connect(func(): _show_screen(Screen.LEVELS))
-
+	
 	_show_screen(Screen.START)
 
 

@@ -1,7 +1,6 @@
 class_name DiscipleData
 extends Resource
 
-const SCHOOLS := ["Kiếm thuật", "Hỏa tu"]
 const QUALITIES := ["Hạ phẩm", "Phàm phẩm", "Trung phẩm", "Thượng phẩm", "Cực phẩm"]
 const QUALITY_MULT := {
 	"Hạ phẩm": 0.85, "Phàm phẩm": 1.0, "Trung phẩm": 1.15,
@@ -16,9 +15,11 @@ const REALM_NAMES := [
 	"Nguyên Anh Sơ kỳ", "Nguyên Anh Trung kỳ", "Nguyên Anh Hậu kỳ",
 	"Hóa Thần Sơ kỳ", "Hóa Thần Trung kỳ", "Hóa Thần Hậu kỳ",
 ]
-const REALM_THRESHOLDS := [0, 300, 690, 1230, 1680, 2265]   # tu vi cần tích lũy, theo GDD
-
-# Tỉ lệ đại cảnh giới của ứng viên theo Bậc (GDD): Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
+const REALM_THRESHOLDS := [0, 300, 690, 1230, 1680, 2265]   #Fix: thay bằng công thức # tu vi cần tích lũy, theo GDD
+# Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
+# GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
+const BREAKTHROUGH_ITEMS := {0: "dot_pha_dan", 1: "dot_pha_dan", 2: "truc_co_dan"}
+# Tỉ lệ đại cảnh giới của ứng viên theo Bậc: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
 const RANK_REALM_WEIGHTS := {
 	5: [100, 0, 0, 0, 0],
 	4: [85, 15, 0, 0, 0],
@@ -31,8 +32,10 @@ const SUPPORTED_MAJORS := 2          # MVP chỉ có Luyện Khí và Trúc Cơ
 const SURNAMES := ["Lăng", "Hàn", "Mộ", "Tiêu", "Lạc", "Thanh", "Diệp", "Bạch", "Lục", "Triệu", "Vân", "Phong"]
 const GIVEN_NAMES := ["Phong", "Nguyệt", "Tuyết", "Dật", "Hà", "Vân", "Sơn", "Hải", "Lam", "Khải", "Linh", "An", "Dao", "Thần"]
 
+const USE_PENALTY := 0.05    # mỗi lần dùng trong tháng, hiệu quả các lần dùng sau giảm 5%
+
 @export var display_name := "Đệ tử"
-@export_enum("Kiếm thuật", "Hỏa tu") var school: String = "Kiếm thuật"
+var school: SchoolData
 @export_enum("Hạ phẩm", "Phàm phẩm", "Trung phẩm", "Thượng phẩm", "Cực phẩm") \
 	var quality: String = "Phàm phẩm"
 @export var max_health := 100
@@ -42,6 +45,8 @@ const GIVEN_NAMES := ["Phong", "Nguyệt", "Tuyết", "Dật", "Hà", "Vân", "S
 @export var attack_range := 1
 @export var color := Color("#3E6D8E")
 @export var avatar: Texture2D
+
+
 #Fix:
 # --- Trạng thái lâu dài (sống qua nhiều trận, sau này đưa vào file lưu) ---
 var id := 0
@@ -51,12 +56,16 @@ var cultivation_points := 0   # Tu vi
 var skills: Array[String] = [] # Chứa Id kỹ năng đã mở khóa
 var pending_skills: Array[String] = [] # Chứa Id kỹ năng đã đạt điểm thành thục nhưng chưa đạt tu vi
 var masteries: Dictionary[String, int] = {} # Id công pháp: Điểm thành thục
-var injury := ""              #Fix: có thể chuyển thành bool ? # "", "Ngoại thương", "Tổn thương đan điền"
-
+var busy_in: String = ""
+var injury := false          
+var death_month := 0         # tháng hy sinh
+var death_place := ""        # nơi hy sinh (ví dụ "Bí Cảnh 1: Rừng Mê")
+var pill_uses: int = 0
+var scroll_uses: int = 0
 
 # ---------- Tạo đệ tử ----------
 
-static func create(p_name: String, p_school: String, p_quality: String,
+static func create(p_name: String, p_school: SchoolData, p_quality: String,
 		p_realm: int = 0) -> DiscipleData:
 	var d := DiscipleData.new()
 	d.display_name = p_name
@@ -71,7 +80,8 @@ static func create(p_name: String, p_school: String, p_quality: String,
 # Đệ tử ngẫu nhiên cho Chiêu Hiền Đường, theo Bậc tông môn
 static func random(rank: int, taken_names: Array = []) -> DiscipleData:
 	var p_name := _random_name(taken_names)
-	var p_school: String = SCHOOLS[randi() % SCHOOLS.size()]
+	var rand_school_id: String = Db.schools.keys().pick_random()
+	var p_school: SchoolData = Db.school(rand_school_id)
 	var p_quality: String = QUALITIES[_pick_index(QUALITY_WEIGHTS)]
 	return create(p_name, p_school, p_quality, _random_realm(rank))
 
@@ -115,20 +125,12 @@ static func realm_multiplier(index: int) -> float:
 func recompute_stats() -> void:
 	var t: float = QUALITY_MULT[quality]
 	var m := realm_multiplier(realm_index)
-	var hp_c := 1.0
-	var atk_c := 1.0
-	var en_c := 1.0
-	if school == "Hỏa tu":
-		hp_c = 0.8
-		atk_c = 1.1
-		en_c = 1.1
-		move_range = 3
-		attack_range = 4
-		color = Color("#E0782B")     # cam, tạm thời, để khác màu kẻ địch (đỏ)
-	else:
-		move_range = 5
-		attack_range = 1
-		color = Color("#3E6D8E")     # lam thép
+	var hp_c := school.hp_mul
+	var atk_c := school.atk_mul
+	var en_c := school.en_mul
+	move_range = school.move_range
+	attack_range = school.atk_range
+	color = school.color
 	max_health = roundi(100 * t * m * hp_c)
 	strength = roundi(25 * t * m * atk_c)
 	max_energy = roundi(50 * t * m * en_c)
@@ -169,6 +171,103 @@ func to_next_realm():
 	realm_index += 1
 	for tech_id in masteries.keys():
 		unlock_skills(tech_id)
+
+
+# ---------- Dùng vật phẩm ----------
+func pill_efficiency() -> float:
+	return 1 - (USE_PENALTY ** pill_uses)
+
+
+func scroll_efficiency() -> float:
+	return 1 - (USE_PENALTY ** scroll_uses)
+
+
+# Điểm tu vi thực nhận nếu dùng ngay bây giờ (đã trừ hiệu quả và không vượt mốc đột phá)
+func preview_pill_gain(item_id: String) -> int:
+	var value: int = ItemData.CATALOG.get(item_id, {}).get("value", 0)
+	var gain := roundi(value * pill_efficiency())
+	var nxt := next_realm_threshold()
+	if nxt >= 0:
+		gain = mini(gain, maxi(0, nxt - cultivation_points))
+	return gain
+
+
+# Trả về chuỗi rỗng nếu dùng được, ngược lại là lý do thất bại
+func use_pill(item_id: String) -> String:
+	if ItemData.CATALOG.get(item_id, {}).get("use", "") != "tu_vi":
+		return "Vật phẩm này không dùng để tăng tu vi."
+	if GameState.item_count(item_id) <= 0:
+		return "Không còn vật phẩm này."
+	var nxt := next_realm_threshold()
+	if nxt >= 0 and cultivation_points >= nxt:
+		return "Đệ tử đã đủ điểm tu vi, hãy đột phá."
+	var gain := preview_pill_gain(item_id)
+	if gain <= 0:
+		return "Hiệu quả đan dược trong tháng này đã hết."
+	cultivation_points += gain
+	pill_uses += 1
+	GameState._consume_item(item_id)
+	return ""
+
+
+# Thành thục tối đa của một công pháp (mốc Viên mãn)
+func mastery_cap() -> int:
+	return TechniqueData.MASTERY_THRESHOLDS[TechniqueData.MASTERY_THRESHOLDS.size() - 1]
+
+
+func preview_scroll_gain(item_id: String, tech_id: String) -> int:
+	var value: int = ItemData.CATALOG.get(item_id, {}).get("value", 0)
+	var gain := roundi(value * scroll_efficiency())
+	return mini(gain, maxi(0, mastery_cap() - masteries[tech_id]))
+
+
+func use_scroll(item_id: String, tech_id: String) -> String:
+	if ItemData.CATALOG.get(item_id, {}).get("use", "") != "mastery":
+		return "Vật phẩm này không dùng để tăng độ thành thục."
+	if GameState.item_count(item_id) <= 0:
+		return "Không còn vật phẩm này."
+	if masteries[tech_id] >= mastery_cap():
+		return "Công pháp đã đạt Viên mãn."
+	var gain := preview_scroll_gain(item_id, tech_id)
+	if gain <= 0:
+		return "Hiệu quả quyển trục trong tháng này đã hết."
+	masteries[tech_id] = int(masteries.get(tech_id, 0)) + gain
+	scroll_uses += 1
+	GameState._consume_item(item_id)
+	return ""
+
+
+# ---------- Đột phá ----------
+
+func breakthrough_item_for() -> String:
+	return BREAKTHROUGH_ITEMS.get(realm_index, "")
+
+
+# Chuỗi rỗng nếu đột phá được, ngược lại là lý do
+func breakthrough_block_reason() -> String:
+	var nxt := next_realm_threshold()
+	if nxt < 0:
+		return "Đã đạt cảnh giới cao nhất hiện có."
+	if cultivation_points < nxt:
+		return "Chưa đủ điểm tu vi (còn thiếu %d)." % (nxt - cultivation_points)
+	var item := breakthrough_item_for()
+	if item == "":
+		return "Chưa có vật phẩm đột phá cho cảnh giới này."
+	if GameState.item_count(item) <= 0:
+		return "Cần %s." % ItemData.CATALOG[item]["name"]
+	return ""
+
+
+# Tự tiêu thụ vật phẩm tương ứng và thăng một cảnh giới
+func breakthrough() -> String:
+	var reason := breakthrough_block_reason()
+	if reason != "":
+		return reason
+	GameState._consume_item(breakthrough_item_for())
+	realm_index += 1
+	recompute_stats()           # Máu, Sức mạnh, Linh lực tăng theo hệ số cảnh giới
+	GameState.roster_changed.emit()
+	return ""
 
 
 # Thuộc tính đặt cho Unit khi spawn (khóa trùng tên biến của Unit)

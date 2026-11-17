@@ -164,9 +164,9 @@ func _refresh_slot(i: int, unlocked: bool, slot: Dictionary) -> void:
 			third = "+%d thành thục" % GameState.preview_mastery(d) if tech != "" else "Chọn công pháp"
 		else:
 			third = "+%d tu vi" % GameState.preview_tu_vi(d)
-		big.text = "%s\n%s\n%s" % [d.display_name, d.school, third]
+		big.text = "%s\n%s\n%s" % [d.display_name, d.school.name, third]
 		big.tooltip_text = "%s · %s · %s\nBấm để đổi hoặc bỏ chọn." % [
-			d.display_name, d.school, d.realm_text()]
+			d.display_name, d.school.name, d.realm_text()]
 
 	if with_technique:
 		var small := small_buttons[i]
@@ -295,16 +295,16 @@ func _on_big_pressed(i: int) -> void:
 
 
 func _disciple_entry(d: DiscipleData, i: int, current: DiscipleData) -> Dictionary:
-	var text := "%s   ·   %s   ·   %s" % [d.display_name, d.school, d.realm_text()]
+	var text := "%s   ·   %s   ·   %s" % [d.display_name, d.school.name, d.realm_text()]
 	var disabled := false
 	if d == current:
 		text += "   (đang chọn)"
 	else:
-		var where := GameState.assignment_of(d)
+		var where := d.busy_in
 		if where != "":
 			text += "   (đang ở %s)" % TITLES.get(where, where)
 			disabled = true
-		elif d.injury == "Ngoại thương":
+		elif d.injury:
 			text += "   (Ngoại thương)"
 			disabled = true
 		elif with_technique and GameState.techniques_for(d).is_empty():
@@ -321,7 +321,7 @@ func _on_small_pressed(i: int) -> void:
 		return
 	var options := GameState.techniques_for(d)
 	if options.is_empty():
-		message_label.text = "Chưa có công pháp nào phù hợp với %s." % d.school
+		message_label.text = "Chưa có công pháp nào phù hợp với %s." % d.school.name
 		return
 	var entries: Array = []
 	if slot["technique"] != "":

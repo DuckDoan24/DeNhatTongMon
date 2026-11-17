@@ -1,0 +1,11 @@
+class_name SchoolData
+extends Resource
+
+@export var id := ""
+@export var name := ""
+@export var hp_mul: float
+@export var en_mul: float
+@export var atk_mul: float
+@export var atk_range: int
+@export var move_range: int
+@export var color: Color

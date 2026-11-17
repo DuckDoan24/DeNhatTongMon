@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SchoolData" format=3 uid="uid://d4kp77udltpgl"]
+
+[ext_resource type="Script" uid="uid://vcbkw6q04gis" path="res://src/data/school_data.gd" id="1_0kibb"]
+
+[resource]
+script = ExtResource("1_0kibb")
+id = "sword"
+name = "Kiếm Thuật"
+hp_mul = 1.0
+en_mul = 1.0
+atk_mul = 1.0
+atk_range = 1
+move_range = 5
+color = Color(0.24313726, 0.42745098, 0.5568628, 1)
+metadata/_custom_type_script = "uid://vcbkw6q04gis"

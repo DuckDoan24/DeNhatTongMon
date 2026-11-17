@@ -3,12 +3,13 @@ extends Node
 var enemies := {}
 var skills := {}
 var techniques := {}
-
+var schools := {} 
 
 func _ready() -> void:
 	enemies = _load_folder("res://data/enemies")
 	skills = _load_folder("res://data/skills")
 	techniques = _load_folder("res://data/techniques")
+	schools = _load_folder("res://data/schools")
 
 
 func enemy(id: String) -> EnemyData:
@@ -21,6 +22,10 @@ func skill(id: String) -> SkillData:
 
 func technique(id: String) -> TechniqueData:
 	return techniques.get(id)
+
+
+func school(id: String) -> SchoolData:
+	return schools.get(id)
 
 
 func _load_folder(path: String) -> Dictionary:

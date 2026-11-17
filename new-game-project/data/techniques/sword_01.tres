@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="TechniqueData" format=3 uid="uid://dsnsjufcnjbip"]
 
 [ext_resource type="Script" uid="uid://ds64tv7l4ku1j" path="res://src/data/technique_data.gd" id="1_pegqm"]
+[ext_resource type="Resource" uid="uid://d4kp77udltpgl" path="res://data/schools/sword.tres" id="1_tmheq"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="2_500mp"]
 [ext_resource type="Resource" uid="uid://b3s843qg0nou1" path="res://data/skills/sword_01_01.tres" id="3_ticaq"]
 [ext_resource type="Resource" uid="uid://fdffe2h71bwu" path="res://data/skills/sword_01_02.tres" id="4_tmheq"]
@@ -12,5 +13,6 @@
 script = ExtResource("1_pegqm")
 id = "sword_01"
 display_name = "Thanh Phong Kiếm Quyết"
+school = ExtResource("1_tmheq")
 skills = Array[ExtResource("2_500mp")]([ExtResource("3_ticaq"), ExtResource("4_tmheq"), ExtResource("5_38b78"), ExtResource("6_krblr"), ExtResource("7_nfrwn")])
 metadata/_custom_type_script = "uid://ds64tv7l4ku1j"

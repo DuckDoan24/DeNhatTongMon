@@ -89,9 +89,6 @@ func unload_level() -> void:
 func _spawn_units() -> void:
 	var members: Array[DiscipleData] = []
 	members.append_array(party)
-	if members.is_empty():     # chạy riêng battle.tscn để thử: dùng đội mẫu
-		for n in player_names:
-			members.append(DiscipleData.create(n, "Kiếm thuật", "Phàm phẩm"))
 	var cells := _initial_cells(members.size())
 	for i in mini(cells.size(), members.size()):
 		level.spawn_unit(cells[i], Unit.Team.PLAYER, members[i].to_unit_props())

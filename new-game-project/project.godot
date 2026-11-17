@@ -17,8 +17,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameState="*uid://brt1oykk6yce6"
 Db="*uid://dxouwg7de2a5k"
+GameState="*uid://brt1oykk6yce6"
 
 [display]
 

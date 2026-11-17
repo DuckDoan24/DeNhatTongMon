@@ -1,4 +1,4 @@
-class_name TongChuWindow
+class_name MainHallWindow
 extends BaseWindow
 
 const BUILDING_NAMES := {
@@ -7,18 +7,7 @@ const BUILDING_NAMES := {
 }
 
 # Thông tin vật phẩm (tạm, sau này lấy từ dữ liệu vật phẩm). short: chữ trên icon tạm.
-const ITEMS := {
-	"tu_khi_dan": {"name": "Tụ Khí Đan", "short": "TK",
-		"desc": "Tăng 150 điểm tu vi cho đệ tử được chọn."},
-	"dai_tu_khi_dan": {"name": "Đại Tụ Khí Đan", "short": "ĐTK",
-		"desc": "Tăng 500 điểm tu vi cho đệ tử được chọn."},
-	"quyen_thanh_thuc": {"name": "Quyển Thành Thục", "short": "QTT",
-		"desc": "Tăng 120 điểm thành thục cho đệ tử với công pháp được chọn."},
-	"dot_pha_dan": {"name": "Đột Phá Đan", "short": "ĐP",
-		"desc": "Giúp đệ tử đột phá tiểu cảnh giới khi đã đủ điểm tu vi."},
-	"truc_co_dan": {"name": "Trúc Cơ Đan", "short": "TC",
-		"desc": "Giúp đệ tử đột phá đại cảnh giới khi đã đủ điểm tu vi."},
-}
+const ITEMS := ItemData.CATALOG
 
 var tabs: TabContainer
 var overview_box: VBoxContainer
@@ -181,7 +170,7 @@ func _fill_techniques() -> void:
 	tech_list.clear()
 	tech_ids.clear()
 	for tid in GameState.owned_techniques:
-		tech_list.add_item("%s   ·   %s" % [Db.technique(tid).display_name, Db.technique(tid).school])
+		tech_list.add_item("%s   ·   %s" % [Db.technique(tid).display_name, Db.technique(tid).school.name])
 		tech_ids.append(tid)
 
 	if keep != "" and tech_ids.has(keep):
@@ -221,7 +210,7 @@ func _show_tech_detail() -> void:
 	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(names)
 	names.add_child(_label(Db.technique(tid).display_name, 32, UiStyle.INK))
-	names.add_child(_label("Hệ phái: %s   ·   5 kỹ năng" % Db.technique(tid).school,
+	names.add_child(_label("Hệ phái: %s   ·   5 kỹ năng" % Db.technique(tid).school.name,
 		20, UiStyle.INK))
 
 	tech_detail.add_child(HSeparator.new())

@@ -2,14 +2,14 @@ class_name SectScreen
 extends CanvasLayer
 
 signal level_menu_requested     # tạm thời: mở menu chọn màn để thử nghiệm Battle
+signal tournament_fight_requested(round_index: int)
+
 
 const BUTTON_SIZE := Vector2(270, 64)
 const INFO_SIZE := Vector2(260, 56)
 const MARGIN := 20.0
 
-var tong_chu_window: TongChuWindow
-# Tâm của mỗi nút theo tỉ lệ (0..1) so với màn hình, lấy từ bản phác bố cục.
-# Muốn đổi tên hoặc dời công trình thì sửa ở đây.
+
 var buildings := [
 	{"id": "tong_chu", "name": "Tông Chủ Đại Điện", "pos": Vector2(0.511, 0.158),
 		"desc": "Xem thông tin chung của tông môn, vật phẩm và công pháp đang sở hữu."},
@@ -36,11 +36,18 @@ var recruit_window: RecruitWindow
 var hall_window: DiscipleHallWindow
 var tu_linh_window: TrainingWindow
 var dien_vo_window: TrainingWindow
+var tong_chu_window: MainHallWindow
+var bach_bao_window: ShopWindow
+var linh_vi_window: GraveyardWindow
+var dai_hoi_window: TournamentWindow
 
 var name_label: Label
 var stones_label: Label
 var month_label: Label
 
+var building_buttons := {}                  # {id công trình: Button}
+var next_month_button: Button
+var tournament_banner: Label
 
 func _ready() -> void:
 	layer = 8
@@ -58,12 +65,16 @@ func _hide_windows() -> void:
 	tu_linh_window.visible = false
 	dien_vo_window.visible = false
 	tong_chu_window.visible = false
+	bach_bao_window.visible = false
+	linh_vi_window.visible = false
+	dai_hoi_window.visible = false
 
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
 func open_screen() -> void:
 	_hide_windows()
 	_refresh_info()
+	_refresh_lock()
 	visible = true
 
 
@@ -106,7 +117,8 @@ func _build_ui() -> void:
 	UiStyle.apply_button(next_month)
 	next_month.pressed.connect(func(): GameState.advance_month())
 	right.add_child(next_month)
-
+	next_month_button = next_month
+	
 	# 9 nút công trình, đặt theo tỉ lệ màn hình
 	for def in buildings:
 		var p: Vector2 = def["pos"]
@@ -125,6 +137,9 @@ func _build_ui() -> void:
 		b.offset_bottom = BUTTON_SIZE.y / 2.0
 		b.pressed.connect(_on_building_pressed.bind(def))
 		board.add_child(b)
+		building_buttons[def["id"]] = b
+		if def["id"] == "dai_hoi":
+			b.add_theme_font_size_override("font_size", 18)    # hai dòng chữ nên giảm cỡ
 
 	# Cửa sổ công trình nằm trên cùng
 	window = BuildingWindow.new()
@@ -138,8 +153,36 @@ func _build_ui() -> void:
 	add_child(tu_linh_window)
 	dien_vo_window = TrainingWindow.new("dien_vo")
 	add_child(dien_vo_window)
-	tong_chu_window = TongChuWindow.new()
+	tong_chu_window = MainHallWindow.new()
 	add_child(tong_chu_window)
+	bach_bao_window = ShopWindow.new()
+	add_child(bach_bao_window)
+	linh_vi_window = GraveyardWindow.new()
+	add_child(linh_vi_window)
+	
+	dai_hoi_window = TournamentWindow.new()
+	add_child(dai_hoi_window)
+	dai_hoi_window.fight_requested.connect(func(r: int): tournament_fight_requested.emit(r))
+
+	# Thanh báo Đại Hội, hiện khi đến kỳ
+	tournament_banner = Label.new()
+	tournament_banner.text = "Đại Hội Võ Lâm khai mạc - bắt buộc tham gia"
+	tournament_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tournament_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tournament_banner.add_theme_font_size_override("font_size", 24)
+	tournament_banner.add_theme_color_override("font_color", Color.WHITE)
+	tournament_banner.add_theme_stylebox_override("normal", UiStyle.flat(Color("#C0392B"), UiStyle.INK, 3, 6))
+	tournament_banner.anchor_left = 0.5
+	tournament_banner.anchor_right = 0.5
+	tournament_banner.offset_left = -320.0
+	tournament_banner.offset_right = 320.0
+	tournament_banner.offset_top = 16.0
+	tournament_banner.offset_bottom = 64.0
+	tournament_banner.visible = false
+	board.add_child(tournament_banner)
+	
+	GameState.stats_changed.connect(_refresh_lock)
+	_refresh_lock()
 
 func _info_box(parent: Control) -> Label:
 	var panel := PanelContainer.new()
@@ -175,6 +218,12 @@ func _on_building_pressed(def: Dictionary) -> void:
 			dien_vo_window.open_window()
 		"tong_chu":
 			tong_chu_window.open_window()
+		"bach_bao":
+			bach_bao_window.open_window()
+		"linh_vi":
+			linh_vi_window.open_window()
+		"dai_hoi":
+			dai_hoi_window.open_window()
 		_:
 			# Các công trình chưa làm: cửa sổ giữ chỗ. Bí Cảnh và Đại Hội có thêm
 			# nút dẫn tới menu chọn màn để thử Battle.
@@ -187,3 +236,29 @@ func _on_building_pressed(def: Dictionary) -> void:
 func _on_extra_pressed(_building_id: String) -> void:
 	window.close()
 	level_menu_requested.emit()
+
+
+# Đến kỳ Đại Hội: khóa mọi nút trừ nút Đại Hội. Ngoài kỳ: khóa nút Đại Hội và hiện bộ đếm.
+func _refresh_lock() -> void:
+	if building_buttons.is_empty():
+		return
+	var pending := (GameState.tournament_counter == 0)
+	for id in building_buttons:
+		var b: Button = building_buttons[id]
+		if id == "dai_hoi":
+			b.disabled = not pending
+			b.text = "Đại Hội Võ Lâm\n" + _tournament_status_text(pending)
+		else:
+			b.disabled = pending
+	next_month_button.disabled = pending
+	tournament_banner.visible = pending
+
+
+func _tournament_status_text(pending: bool) -> String:
+	if pending:
+		return "Đang mở - bắt buộc"
+	var t = GameState.tournament
+	if t != null:
+		if t.finished or t.eliminated:
+			return "Đã hoàn thành"
+	return "Còn %d tháng" % GameState.tournament_counter

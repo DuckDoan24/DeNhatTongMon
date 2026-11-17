@@ -4,7 +4,14 @@ signal roster_changed
 signal stats_changed        # đổi tên tông môn, Linh thạch, tháng, Bậc
 signal buildings_changed    # đổi cấp công trình hoặc Bậc
 signal training_changed
+signal shop_changed
+signal inventory_changed
 
+
+const USE_PENALTY := 0.05    #Fix: Chuyển sang DiscipleData # mỗi lần dùng trong tháng, hiệu quả các lần dùng sau giảm 5%
+# Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
+# GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
+const BREAKTHROUGH_ITEMS := {0: "dot_pha_dan", 1: "dot_pha_dan", 2: "truc_co_dan"}
 const MAX_SLOTS := 9
 const SLOT_COUNTS := [1, 3, 3, 6, 6, 9, 9]                         # sức chứa theo cấp
 const TU_VI_POINTS := [50, 75, 150, 225, 450, 675, 1350]           # Tụ Linh Đài
@@ -22,6 +29,9 @@ const UPGRADE_BASE := {                              # chi phí nâng cấp = c�
 	"chieu_hien": 100, "bach_bao": 150, "tu_linh": 200, "dien_vo": 200, "de_tu": 100,
 }
 const REFRESH_INTERVAL := 3                          # Chiêu Hiền Đường làm mới mỗi 3 tháng
+const SHOP_COUNTS := [5, 10, 15, 20, 25, 30, 35]                       # số vật phẩm theo cấp Bách Bảo Điện
+const SHOP_PRICE_COEF := [1.0, 1.0, 0.9, 0.9, 0.8, 0.8, 0.7]           # hệ số giá theo cấp
+const TOURNAMENT_INTERVAL := 18
 
 var sect_name := "Huyền Thanh Môn":
 	set(value):
@@ -49,28 +59,34 @@ var building_levels := {
 	"chieu_hien": 1, "bach_bao": 1, "tu_linh": 1, "dien_vo": 1, "de_tu": 1,
 }
 var sect_schools: Array[String] = ["Kiếm thuật"]        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
-var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # tạm: sở hữu cả hai để thử
+var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # technique id
 var inventory := {"tu_khi_dan": 3, "dot_pha_dan": 1}      # {id vật phẩm: số lượng}, tạm để thử
 var training_slots := {}   # {id công trình: Array[{"disciple": DiscipleData hoặc null, "technique": String}]}
 var roster: Array[DiscipleData] = []        # đệ tử còn sống
 var fallen: Array[DiscipleData] = []        # đã hy sinh (cho Linh Vị Đường)
 var recruit_checks: int = 0    # ứng viên ở Chiêu Hiền Đường
 var _next_id := 1
+var shop_stock: Array = []    # mỗi phần tử: {"kind": "item" | "technique", "id": String}
+var tournament: Tournament = null
+var tournament_counter: int = TOURNAMENT_INTERVAL
 
 
 func _ready() -> void:
 	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
 	_init_training()
-	add_disciple(DiscipleData.create("Lăng Phong", "Kiếm thuật", "Phàm phẩm"))
-	add_disciple(DiscipleData.create("Hàn Nguyệt", "Hỏa tu", "Phàm phẩm"))
-	add_disciple(DiscipleData.create("Mộ Tuyết", "Kiếm thuật", "Trung phẩm"))
+	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
+	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
+	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
 	refresh_recruit_checks()
+	refresh_shop()
 
 
 # ---------- Thời gian ----------
 
 func advance_month() -> void:
 	apply_training()
+	refresh_shop()
+	tournament_counter -= 1
 	month += 1
 	if (month - 1) % REFRESH_INTERVAL == 0:       # tháng 4, 7, 10, ...
 		refresh_recruit_checks()
@@ -88,8 +104,10 @@ func add_disciple(d: DiscipleData) -> void:
 	roster_changed.emit()
 
 
-func mark_dead(d: DiscipleData) -> void:
+func mark_dead(d: DiscipleData, place: String = "") -> void:
 	release_disciple(d)
+	d.death_month = month
+	d.death_place = place
 	d.alive = false
 	roster.erase(d)
 	fallen.append(d)
@@ -100,7 +118,7 @@ func mark_dead(d: DiscipleData) -> void:
 func get_available() -> Array:
 	var out: Array = []
 	for d in roster:
-		if d.alive and d.injury != "Ngoại thương":
+		if d.alive and not d.injury:
 			out.append(d)
 	return out
 
@@ -192,15 +210,6 @@ func slot_capacity(building_id: String) -> int:
 	return SLOT_COUNTS[get_level(building_id) - 1]
 
 
-# Công trình mà đệ tử đang được phân công trong tháng này, "" nếu đang rảnh
-func assignment_of(d: DiscipleData) -> String:
-	for bid in training_slots:
-		for slot in training_slots[bid]:
-			if slot["disciple"] == d:
-				return bid
-	return ""
-
-
 # Công pháp đang sở hữu và hợp hệ phái của đệ tử
 func techniques_for(d: DiscipleData) -> Array:
 	var out: Array = []
@@ -231,19 +240,22 @@ func assign_disciple(building_id: String, idx: int, d: DiscipleData) -> String:
 	var slot: Dictionary = training_slots[building_id][idx]
 	if slot["disciple"] == d:
 		return ""
-	if assignment_of(d) != "":
+	if d.busy_in != "":
 		return "Đệ tử đang tham gia hoạt động khác trong tháng này."
-	if d.injury == "Ngoại thương":
+	if d.injury:
 		return "Đệ tử bị Ngoại thương, không thể tham gia hoạt động."
 	slot["disciple"] = d
 	slot["technique"] = ""
+	d.busy_in = building_id
 	training_changed.emit()
 	return ""
 
 
 func clear_slot(building_id: String, idx: int) -> void:
-	var slot: Dictionary = training_slots[building_id][idx]
-	slot["disciple"] = null
+	var slot: Dictionary = training_slots[building_id][idx] 
+	if slot["disciple"] != null:
+		slot["disciple"].busy_in = ""
+		slot["disciple"] = null
 	slot["technique"] = ""
 	training_changed.emit()
 
@@ -273,7 +285,6 @@ func apply_training() -> void:
 		if d == null or tech == "":
 			continue
 		d.train_technique(tech, preview_mastery(d))
-	_init_training()
 	training_changed.emit()
 	roster_changed.emit()
 
@@ -285,4 +296,94 @@ func release_disciple(d: DiscipleData) -> void:
 			if slot["disciple"] == d:
 				slot["disciple"] = null
 				slot["technique"] = ""
+	d.busy_in = ""
 	training_changed.emit()
+
+
+# ---------- Bách Bảo Điện ----------
+
+func shop_limit() -> int:
+	return SHOP_COUNTS[get_level("bach_bao") - 1]
+
+
+func shop_price_coef() -> float:
+	return SHOP_PRICE_COEF[get_level("bach_bao") - 1]
+
+
+# Giá sau hệ số giá của cấp công trình
+func shop_price(entry: Dictionary) -> int:
+	var base: int = ItemData.describe(entry["kind"], entry["id"])["price"]
+	return roundi(base * shop_price_coef())
+
+
+# Làm mới toàn bộ hàng hóa (mỗi khi sang tháng)
+func refresh_shop() -> void:
+	shop_stock.clear()
+	_fill_shop()
+	shop_changed.emit()
+
+
+func _fill_shop() -> void:
+	while shop_stock.size() < shop_limit():
+		shop_stock.append(_random_shop_entry())
+
+
+func _random_shop_entry() -> Dictionary:
+	var pool: Array = []
+	var weights: Array = []
+	for id in ItemData.CATALOG:
+		pool.append({"kind": "item", "id": id})
+		weights.append(ItemData.CATALOG[id]["weight"])
+	# Công pháp chưa sở hữu và chưa có trong cửa hàng cũng có thể xuất hiện
+	for tid in Db.techniques.keys():
+		if not owned_techniques.has(tid) and not _stock_has_technique(tid):
+			pool.append({"kind": "technique", "id": tid})
+	return pool[ItemData.pick_index(weights)].duplicate()
+
+
+func _stock_has_technique(tid: String) -> bool:
+	for e in shop_stock:
+		if e["kind"] == "technique" and e["id"] == tid:
+			return true
+	return false
+
+
+# Trả về chuỗi rỗng nếu mua được, ngược lại là lý do thất bại
+func buy_shop_entry(index: int) -> String:
+	if index < 0 or index >= shop_stock.size():
+		return "Vật phẩm không còn trong cửa hàng."
+	var entry: Dictionary = shop_stock[index]
+	var price := shop_price(entry)
+	if spirit_stones < price:
+		return "Không đủ Linh thạch."
+	if entry["kind"] == "technique":
+		if owned_techniques.has(entry["id"]):
+			return "Đã sở hữu công pháp này."
+		owned_techniques.append(entry["id"])
+	else:
+		inventory[entry["id"]] = int(inventory.get(entry["id"], 0)) + 1
+	spirit_stones -= price
+	shop_stock.remove_at(index)
+	shop_changed.emit()
+	return ""
+
+
+# ---------- Dùng vật phẩm ----------
+func item_count(item_id: String) -> int:
+	return int(inventory.get(item_id, 0))
+
+
+func _consume_item(item_id: String) -> void:
+	var n := item_count(item_id) - 1
+	if n <= 0:
+		inventory.erase(item_id)
+	else:
+		inventory[item_id] = n
+	inventory_changed.emit()
+	roster_changed.emit()
+
+
+# ---------- Đại Hội Võ Lâm ----------
+func start_tournament_if_needed() -> void:
+	if tournament_counter == 0 and tournament == null:
+		tournament = Tournament.new(sect_name)

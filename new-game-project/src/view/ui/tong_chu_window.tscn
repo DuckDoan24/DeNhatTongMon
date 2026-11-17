@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://tn06svkb4m1f"]
 
-[ext_resource type="Script" uid="uid://fkqqd5a3m0tb" path="res://src/ui/tong_chu_window.gd" id="1_wghac"]
+[ext_resource type="Script" uid="uid://fkqqd5a3m0tb" path="res://src/ui/sect_building_window/main_hall_window.gd" id="1_wghac"]
 
 [node name="TongChuWindow" type="Control" unique_id=886054049]
 layout_mode = 3

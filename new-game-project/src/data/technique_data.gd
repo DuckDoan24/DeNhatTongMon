@@ -7,7 +7,7 @@ const MASTERY_THRESHOLDS := [0, 200, 500, 950, 1625]
 @export var id := ""
 @export var display_name := ""
 @export var short_name := ""                       # hiện trong ô vuông nhỏ (ví dụ "Thanh\nPhong")
-@export_enum("Kiếm thuật", "Hỏa tu") var school := "Kiếm thuật"
+@export var school: SchoolData
 @export var skills: Array[SkillData] = []          # 5 kỹ năng, theo thứ tự cấp thành thục
 @export var base_price := 350
 
