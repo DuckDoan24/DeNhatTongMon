@@ -21,6 +21,8 @@ const ENERGIZE_RATIO := 0.25
 @export var avatar: Texture2D           
 @export var max_energy := 50
 
+var data: DiscipleData = null
+
 var cell := Vector2i.ZERO
 var unit_class = null
 var quality = null
@@ -87,7 +89,8 @@ func place(board: HexMap, new_cell: Vector2i) -> void:
 
 
 func move_to(board: HexMap, goal: Vector2i, step_time := 0.12) -> void:
-	if goal == cell:
+	var target := board.cell_to_world(goal)
+	if goal == cell and global_position.is_equal_approx(target):
 		return
 	busy = true
 	if _move_tween:

@@ -72,6 +72,7 @@ var tournament: Tournament = null
 var tournament_counter: int = TOURNAMENT_INTERVAL
 var dungeon_cleared: Array[bool] = [false, false]   # đã thắng cấp độ i (0-based)
 var dungeon_party: Array[DiscipleData] = []         # đệ tử đã đi Bí Cảnh trong tháng này
+var injured_disciples: Array[DiscipleData] = []
 
 func _ready() -> void:
 	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
@@ -91,6 +92,8 @@ func advance_month() -> void:
 	for d in dungeon_party:
 		d.busy_in = ""
 	dungeon_party.clear()
+	for d in injured_disciples:
+		d.injury = false
 	tournament_counter -= 1
 	month += 1
 	if (month - 1) % REFRESH_INTERVAL == 0:       # tháng 4, 7, 10, ...
@@ -117,6 +120,19 @@ func mark_dead(d: DiscipleData, place: String = "") -> void:
 	roster.erase(d)
 	fallen.append(d)
 	roster_changed.emit()
+
+
+# Bỏ đệ tử khỏi mọi ô (khi đệ tử hy sinh)
+func release_disciple(d: DiscipleData) -> void:
+	for bid in training_slots:
+		for slot in training_slots[bid]:
+			if slot["disciple"] == d:
+				slot["disciple"] = null
+				slot["technique"] = ""
+	if d in dungeon_party:
+		dungeon_party.erase(d)
+	d.busy_in = ""
+	training_changed.emit()
 
 
 # Đệ tử có thể ra trận: còn sống và không bị Ngoại thương
@@ -198,7 +214,7 @@ func recruit(d: DiscipleData) -> String:
 	return ""
 
 
-# ---------- Tụ Linh Đài và Diễn Võ Trường ----------
+# ---------- Tụ Linh Trận và Diễn Võ Trường ----------
 func _init_training() -> void:
 	for bid in ["tu_linh", "dien_vo"]:
 		var arr: Array = []
@@ -294,19 +310,7 @@ func apply_training() -> void:
 	roster_changed.emit()
 
 
-# Bỏ đệ tử khỏi mọi ô (khi đệ tử hy sinh)
-func release_disciple(d: DiscipleData) -> void:
-	for bid in training_slots:
-		for slot in training_slots[bid]:
-			if slot["disciple"] == d:
-				slot["disciple"] = null
-				slot["technique"] = ""
-	d.busy_in = ""
-	training_changed.emit()
-
-
 # ---------- Bách Bảo Điện ----------
-
 func shop_limit() -> int:
 	return SHOP_COUNTS[get_level("bach_bao") - 1]
 
@@ -451,3 +455,22 @@ func resolve_auto_dungeon(index: int) -> Dictionary:
 	var reward := dungeon_reward_auto(index + 1)
 	spirit_stones += reward
 	return {"reward": reward}
+
+
+# ---------- Linh Vị Đường ----------
+func on_disciple_fall(d: DiscipleData, mode: String):
+	if mode == "bi_canh":
+		mark_dead(d)
+	elif mode == "dai_hoi":
+		match randi() % 4:
+			0:
+				mark_dead(d)
+			1:
+				var pre_realm: int = mini(d.realm_index - 1, 0)
+				var re:int = d.cultivation_points - d.REALM_THRESHOLDS[pre_realm]
+				d.cultivation_points -= re
+			2:
+				d.injury = true
+				injured_disciples.append(d)
+			3:
+				return

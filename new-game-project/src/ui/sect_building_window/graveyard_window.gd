@@ -101,7 +101,7 @@ func _make_tablet(d: DiscipleData) -> Control:
 	vbox.add_child(_text("Linh vị", 16, GOLD_TEXT))
 	vbox.add_child(HSeparator.new())
 	vbox.add_child(_text(d.display_name, 26, CREAM))
-	vbox.add_child(_text("%s · %s" % [d.school, d.quality], 16, CREAM))
+	vbox.add_child(_text("%s · %s" % [d.school.name, d.quality], 16, CREAM))
 	vbox.add_child(_text(d.realm_text(), 16, CREAM))
 
 	var spacer := Control.new()

@@ -170,7 +170,7 @@ func _build_card(d: DiscipleData) -> Control:
 
 	texts.add_child(_label(d.display_name, 32, UiStyle.INK))
 	texts.add_child(_label(d.quality, 24, quality_colors.get(d.quality, UiStyle.INK)))
-	texts.add_child(_label("%s   ·   %s" % [d.school, d.realm_text()], 20, UiStyle.INK))
+	texts.add_child(_label("%s   ·   %s" % [d.school.name, d.realm_text()], 20, UiStyle.INK))
 	texts.add_child(HSeparator.new())
 	texts.add_child(_label("Máu: %d      Sức mạnh: %d      Linh lực: %d" % [
 		d.max_health, d.strength, d.max_energy], 20, UiStyle.INK))

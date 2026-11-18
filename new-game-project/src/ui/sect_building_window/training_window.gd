@@ -4,7 +4,7 @@ extends BaseWindow
 const COLUMNS := 3
 const BIG := 124           # cạnh ô vuông lớn
 const SMALL := 64          # cạnh ô vuông nhỏ (chọn công pháp)
-const TITLES := {"tu_linh": "Tụ Linh Đài", "dien_vo": "Diễn Võ Trường", "bi_canh": "Bí Cảnh"}
+const TITLES := {"tu_linh": "Tụ Linh Trận", "dien_vo": "Diễn Võ Trường", "bi_canh": "Bí Cảnh"}
 
 var building_id := "tu_linh"
 var with_technique := false          # chỉ Diễn Võ Trường có ô chọn công pháp
@@ -302,7 +302,7 @@ func _disciple_entry(d: DiscipleData, i: int, current: DiscipleData) -> Dictiona
 	else:
 		var where := d.busy_in
 		if where != "":
-			text += "   (đang ở %s)" % TITLES.get(where, where)
+			text += "   (%s)" % TITLES.get(where, where)
 			disabled = true
 		elif d.injury:
 			text += "   (Ngoại thương)"

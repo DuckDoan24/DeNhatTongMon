@@ -17,9 +17,10 @@ enum Screen { START, SECT, LEVELS, TEAM, BATTLE }
 var start_menu: StartMenu
 var sect: SectScreen
 var team_select: TeamSelect
+#Fix: đang sử dụng index để đánh dấu các màn combat (0..4: bicanh_01..daihoi_ck), sửa lại thành mode
 var pending_index := -1         # màn đang chờ xác nhận đội hình
 var screen: Screen = Screen.START
-
+var fall_disciples: Array[DiscipleData] = []
 
 func _ready() -> void:
 	sect = SectScreen.new()
@@ -35,6 +36,7 @@ func _ready() -> void:
 	team_select.confirmed.connect(_on_team_confirmed)
 	
 	sect.dungeon_level_requested.connect(_on_level_chosen)
+	battle.player_unit_died.connect(_mark_fall_disciple)
 	battle.battle_finished.connect(_on_battle_finished)
 	team_select.cancelled.connect(func(): _show_screen(Screen.SECT))
 	
@@ -79,11 +81,15 @@ func _on_team_confirmed(party: Array, auto: bool) -> void:
 	battle.start_level(levels[pending_index], party)
 
 
+func _mark_fall_disciple(d: DiscipleData):
+	fall_disciples.append(d)
+
+
 func _on_battle_finished(won: bool) -> void:
 	if screen != Screen.BATTLE:
 		return
 	var index := pending_index
-	await get_tree().create_timer(1.2).timeout        # chờ hiệu ứng tiêu diệt kết thúc
+	await get_tree().create_timer(1.2).timeout         # chờ hiệu ứng tiêu diệt kết thúc
 	if screen != Screen.BATTLE:
 		return                                         # người chơi đã thoát bằng Esc
 	_show_screen(Screen.SECT)
@@ -98,9 +104,14 @@ func _on_battle_finished(won: bool) -> void:
 			sect.show_message("Chiến thắng", text)
 		else:
 			sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
+		for d in fall_disciples:
+			GameState.on_disciple_fall(d, "bi_canh")
 	else:                                              # Đại Hội
-		GameState.report_tournament_match(won)
+		#Fix: GameState.report_tournament_match(won)
 		sect.open_tournament()
+		for d in fall_disciples:
+			GameState.on_disciple_fall(d, "dai_hoi")
+	fall_disciples.clear()
 
 
 func _unhandled_input(event: InputEvent) -> void:

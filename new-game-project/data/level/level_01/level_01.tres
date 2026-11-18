@@ -11,5 +11,6 @@
 script = ExtResource("2_wo45r")
 id = "level_01"
 level_name = "Cửa Cốc"
+mode = "bi_canh"
 enemy_spawns = Array[ExtResource("1_m6aim")]([ExtResource("2_vbiwt"), ExtResource("3_md4oi"), ExtResource("4_ql2lc"), ExtResource("5_aeb77")])
 metadata/_custom_type_script = "uid://dbxv5nfra07r2"

@@ -3,7 +3,7 @@ extends Node2D
 
 enum Mode { NONE, MOVE, ATTACK }
 
-signal unit_died(unit: Unit)
+signal player_unit_died(unit_data: DiscipleData)
 signal battle_finished(won: bool)
 
 @export var level_scene: PackedScene    # màn cần chơi (level_01.tscn ...)
@@ -316,6 +316,8 @@ func _on_unit_died(unit: Unit) -> void:
 		unit_selected = null
 	_refresh_overlay()   # kẻ địch chết thì ô bị chặn thay đổi
 	turn_manager.remove_unit(unit)
+	if unit.team == Unit.Team.PLAYER:
+		player_unit_died.emit(unit.data)
 	unit.queue_free()
 	if level.count_alive(Unit.Team.ENEMY) == 0:
 		print("Chiến thắng!")
@@ -333,7 +335,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed \
 				and event.button_index == MOUSE_BUTTON_LEFT:
 			var u := level.find_unit_at_cell(_mouse_cell())
-			if u and u.team == Unit.Team.PLAYER:
+			if u and u.team == Unit.Team.PLAYER and not u.busy:
 				_start_drag(u)
 		return
 	
