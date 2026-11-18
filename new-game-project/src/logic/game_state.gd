@@ -32,6 +32,7 @@ const REFRESH_INTERVAL := 3                          # Chiêu Hiền Đường l
 const SHOP_COUNTS := [5, 10, 15, 20, 25, 30, 35]                       # số vật phẩm theo cấp Bách Bảo Điện
 const SHOP_PRICE_COEF := [1.0, 1.0, 0.9, 0.9, 0.8, 0.8, 0.7]           # hệ số giá theo cấp
 const TOURNAMENT_INTERVAL := 18
+const DUNGEON_COUNT := 2
 
 var sect_name := "Huyền Thanh Môn":
 	set(value):
@@ -69,7 +70,8 @@ var _next_id := 1
 var shop_stock: Array = []    # mỗi phần tử: {"kind": "item" | "technique", "id": String}
 var tournament: Tournament = null
 var tournament_counter: int = TOURNAMENT_INTERVAL
-
+var dungeon_cleared: Array[bool] = [false, false]   # đã thắng cấp độ i (0-based)
+var dungeon_party: Array[DiscipleData] = []         # đệ tử đã đi Bí Cảnh trong tháng này
 
 func _ready() -> void:
 	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
@@ -86,6 +88,9 @@ func _ready() -> void:
 func advance_month() -> void:
 	apply_training()
 	refresh_shop()
+	for d in dungeon_party:
+		d.busy_in = ""
+	dungeon_party.clear()
 	tournament_counter -= 1
 	month += 1
 	if (month - 1) % REFRESH_INTERVAL == 0:       # tháng 4, 7, 10, ...
@@ -387,3 +392,62 @@ func _consume_item(item_id: String) -> void:
 func start_tournament_if_needed() -> void:
 	if tournament_counter == 0 and tournament == null:
 		tournament = Tournament.new(sect_name)
+
+
+# ---------- Bí Cảnh ----------
+# Cấp độ i (0-based) đã mở khóa: cấp 1 luôn mở, các cấp sau cần thắng cấp trước
+func dungeon_unlocked(i: int) -> bool:
+	return i == 0 or dungeon_cleared[i - 1]
+
+
+# level là cấp độ 1-based
+func dungeon_base_reward(level: int) -> int:
+	return roundi(50 * pow(1.5, level - 1))
+
+
+func dungeon_reward_first(level: int) -> int:
+	return dungeon_base_reward(level) * 2
+
+
+func dungeon_reward_replay(level: int) -> int:
+	return dungeon_base_reward(level)
+
+
+func dungeon_reward_auto(level: int) -> int:
+	return roundi(dungeon_base_reward(level) * 0.8)
+
+
+# Đệ tử rảnh: có thể ra trận, chưa làm hoạt động nào trong tháng
+func get_free_disciples() -> Array:
+	var out: Array = []
+	for d in get_available():
+		if d.busy_in == "":
+			out.append(d)
+	return out
+
+
+# Đánh dấu đội đã đi Bí Cảnh, bận cho tới khi sang tháng
+func mark_dungeon_party(party: Array) -> void:
+	for d in party:
+		if not dungeon_party.has(d):
+			dungeon_party.append(d)
+			d.busy_in = "bi_canh"
+	training_changed.emit()
+
+
+# Gọi khi người chơi thắng một trận Bí Cảnh bằng tay
+func report_dungeon_victory(index: int) -> Dictionary:
+	var level := index + 1
+	var first := not dungeon_cleared[index]
+	var reward := dungeon_reward_first(level) if first else dungeon_reward_replay(level)
+	dungeon_cleared[index] = true
+	spirit_stones += reward
+	return {"first": first, "reward": reward,
+		"unlocked_next": first and index + 1 < DUNGEON_COUNT}
+
+
+# Đánh tự động ở cấp độ đã vượt qua.
+func resolve_auto_dungeon(index: int) -> Dictionary:
+	var reward := dungeon_reward_auto(index + 1)
+	spirit_stones += reward
+	return {"reward": reward}

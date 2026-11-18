@@ -4,6 +4,7 @@ extends Node2D
 enum Mode { NONE, MOVE, ATTACK }
 
 signal unit_died(unit: Unit)
+signal battle_finished(won: bool)
 
 @export var level_scene: PackedScene    # màn cần chơi (level_01.tscn ...)
 
@@ -317,10 +318,11 @@ func _on_unit_died(unit: Unit) -> void:
 	turn_manager.remove_unit(unit)
 	unit.queue_free()
 	if level.count_alive(Unit.Team.ENEMY) == 0:
-		print("Chiến thắng!")      # tạm thời, sau này mở màn hình kết quả
+		print("Chiến thắng!")
+		battle_finished.emit(true)
 	elif level.count_alive(Unit.Team.PLAYER) == 0:
 		print("Thất bại!")
-
+		battle_finished.emit(false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if level == null:

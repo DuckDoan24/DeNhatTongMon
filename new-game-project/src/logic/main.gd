@@ -13,7 +13,6 @@ extends Node
 enum Screen { START, SECT, LEVELS, TEAM, BATTLE }
 
 @onready var battle: Battle = $Battle
-@onready var menu: MainMenu = $MainMenu       # menu chọn màn (tạm, để thử nghiệm Battle)
 
 var start_menu: StartMenu
 var sect: SectScreen
@@ -23,12 +22,8 @@ var screen: Screen = Screen.START
 
 
 func _ready() -> void:
-	menu.setup(level_names, levels)
-	menu.level_chosen.connect(_on_level_chosen)
-	
 	sect = SectScreen.new()
 	add_child(sect)
-	sect.level_menu_requested.connect(func(): _show_screen(Screen.LEVELS))
 	sect.tournament_fight_requested.connect(func(round_index: int): _on_level_chosen(2 + round_index))
 	
 	start_menu = StartMenu.new()
@@ -38,7 +33,10 @@ func _ready() -> void:
 	team_select = TeamSelect.new()
 	add_child(team_select)
 	team_select.confirmed.connect(_on_team_confirmed)
-	team_select.cancelled.connect(func(): _show_screen(Screen.LEVELS))
+	
+	sect.dungeon_level_requested.connect(_on_level_chosen)
+	battle.battle_finished.connect(_on_battle_finished)
+	team_select.cancelled.connect(func(): _show_screen(Screen.SECT))
 	
 	_show_screen(Screen.START)
 
@@ -48,13 +46,15 @@ func _show_screen(s: Screen) -> void:
 	if s != Screen.BATTLE:
 		battle.unload_level()
 	start_menu.visible = s == Screen.START
-	menu.visible = s == Screen.LEVELS
 	if s == Screen.SECT:
 		sect.open_screen()
 	else:
 		sect.close_screen()
 	if s == Screen.TEAM:
-		team_select.open(level_names[pending_index], GameState.get_available())
+		var is_dungeon := pending_index <= 1          # chỉ số 0, 1 là Bí Cảnh; 2..4 là Đại Hội
+		var pool := GameState.get_free_disciples() if is_dungeon else GameState.get_available()
+		var can_auto := is_dungeon and GameState.dungeon_cleared[pending_index]
+		team_select.open(level_names[pending_index], pool, is_dungeon, can_auto)
 	else:
 		team_select.close()
 
@@ -64,13 +64,45 @@ func _on_level_chosen(index: int) -> void:
 	_show_screen(Screen.TEAM)
 
 
-func _on_team_confirmed(party: Array) -> void:
+func _on_team_confirmed(party: Array, auto: bool) -> void:
+	var is_dungeon := pending_index <= 1
+	if is_dungeon:
+		GameState.mark_dungeon_party(party)           # đệ tử bận cho tới khi sang tháng
+	if auto and is_dungeon:
+		var r := GameState.resolve_auto_dungeon(pending_index)
+		_show_screen(Screen.SECT)
+		sect.show_message("Tự động chiến đấu",
+			"Cả đội đã vượt qua %s.\nNhận được %d Linh thạch.\nCác đệ tử tham gia nghỉ ngơi cho tới hết tháng này." % [
+				level_names[pending_index], r["reward"]])
+		return
 	_show_screen(Screen.BATTLE)
 	battle.start_level(levels[pending_index], party)
 
 
-# Esc: menu chọn màn -> về Tông môn; trong trận -> bỏ trận về menu chọn màn.
-# (Cửa sổ công trình và cửa sổ chọn đội tự xử lý Esc của chúng.)
+func _on_battle_finished(won: bool) -> void:
+	if screen != Screen.BATTLE:
+		return
+	var index := pending_index
+	await get_tree().create_timer(1.2).timeout        # chờ hiệu ứng tiêu diệt kết thúc
+	if screen != Screen.BATTLE:
+		return                                         # người chơi đã thoát bằng Esc
+	_show_screen(Screen.SECT)
+	if index <= 1:                                     # Bí Cảnh
+		if won:
+			var r := GameState.report_dungeon_victory(index)
+			var text := "Nhận được %d Linh thạch." % r["reward"]
+			if r["first"]:
+				text += "\nĐã mở khóa chế độ đánh tự động cho cấp độ này."
+			if r["unlocked_next"]:
+				text += "\nĐã mở khóa cấp độ %d." % (index + 2)
+			sect.show_message("Chiến thắng", text)
+		else:
+			sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
+	else:                                              # Đại Hội
+		GameState.report_tournament_match(won)
+		sect.open_tournament()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo \
 			and event.keycode == KEY_ESCAPE):
@@ -79,4 +111,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		Screen.LEVELS:
 			_show_screen(Screen.SECT)
 		Screen.BATTLE:
-			_show_screen(Screen.LEVELS)
+			_show_screen(Screen.SECT)
