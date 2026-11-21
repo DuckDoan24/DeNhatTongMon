@@ -11,7 +11,7 @@ signal unit_died(unit: Unit)
 @onready var unit_container: Node2D = $Units
 
 var overlay: RangeOverlay
-
+var ground_effects: GroundEffectLayer
 
 func _ready() -> void:
 	# Lớp tô sáng nằm ngay sau HexMap nên đơn vị vẽ đè lên trên
@@ -19,6 +19,10 @@ func _ready() -> void:
 	overlay.board = board
 	add_child(overlay)
 	move_child(overlay, board.get_index() + 1)
+	ground_effects = GroundEffectLayer.new()
+	ground_effects.board = board
+	add_child(ground_effects)
+	move_child(ground_effects, board.get_index() + 1)
 
 
 # ---------- Điểm spawn ----------
@@ -84,3 +88,33 @@ func get_blocked_cells(except: Unit = null) -> Dictionary:
 		if unit is Unit and not unit.is_dead and unit != except:
 			blocked[unit.cell] = true
 	return blocked
+
+
+func add_fire_tile(cell: Vector2i, turns: int, damage: int) -> void:
+	ground_effects.add_fire(cell, turns, damage)
+
+
+# Gọi sau khi một đơn vị di chuyển hoặc bị đẩy: chịu sát thương ở mỗi ô lửa trên đường
+func on_unit_moved(unit: Unit, path: Array) -> void:
+	for c in path:
+		if unit.is_dead:
+			return
+		var dmg := ground_effects.fire_damage_at(c)
+		if dmg > 0:
+			unit.take_damage(dmg)
+
+
+# Gọi khi bắt đầu mỗi vòng mới: ô lửa đốt đơn vị đang đứng trên đó, thiêu đốt gây sát thương
+func tick_round_effects() -> void:
+	var units: Array[Unit] = []
+	units.append_array(get_alive_units(Unit.Team.PLAYER))
+	units.append_array(get_alive_units(Unit.Team.ENEMY))
+	for u in units:
+		if u.is_dead:
+			continue
+		var dmg := ground_effects.fire_damage_at(u.cell)
+		if dmg > 0:
+			u.take_damage(dmg)
+		if not u.is_dead:
+			u.tick_burn()
+	ground_effects.tick_round()

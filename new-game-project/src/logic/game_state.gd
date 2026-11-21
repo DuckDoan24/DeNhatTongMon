@@ -250,7 +250,7 @@ func preview_tu_vi(d: DiscipleData) -> int:
 
 
 func preview_mastery(d: DiscipleData) -> int:
-	var bonus := SCHOOL_BONUS if sect_schools.has(d.school) else 1.0
+	var bonus := SCHOOL_BONUS if sect_schools.has(d.school.name) else 1.0
 	return roundi(MASTERY_POINTS[get_level("dien_vo") - 1] * TRAIN_SPEED[d.quality] * bonus)
 
 

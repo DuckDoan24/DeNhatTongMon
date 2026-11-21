@@ -23,6 +23,8 @@ const ENERGIZE_RATIO := 0.25
 
 var data: DiscipleData = null
 
+var skills: Array[String] = [] # Id các skill unit sở hữu
+
 var cell := Vector2i.ZERO
 var unit_class = null
 var quality = null
@@ -33,6 +35,9 @@ var health := 100
 var energy := 0
 var strength := 25
 var move_remain := move_range
+
+var burn_damage := 0
+var burn_turns := 0
 
 var is_dead := false
 var busy := false        # đang di chuyển hoặc tấn công
@@ -58,6 +63,8 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color("#1E1E24"), 3.0)
 	if selected:
 		draw_arc(Vector2.ZERO, radius + 6, 0.0, TAU, 32, Color("#C9A227"), 3.0)
+	if burn_turns > 0:
+		draw_circle(Vector2(radius * 0.75, -radius * 0.75), 7.0, Color("#E0782B"))
 	_draw_health_bar()
 
 
@@ -172,8 +179,46 @@ func energize() -> void:
 	t.tween_property(self, "scale", Vector2.ONE, 0.12)
 	await t.finished
 	busy = false
-# ---------- Hiệu ứng tiêu diệt ----------
 
+
+func spend_energy(amount: int) -> void:
+	energy = maxi(0, energy - amount)
+
+
+# Lao ra rồi lùi về, không gây sát thương (hoạt ảnh tung chiêu cận chiến)
+func lunge(world_target: Vector2, distance := 22.0) -> void:
+	if is_dead:
+		return
+	var origin := global_position
+	var dir := (world_target - origin).normalized()
+	var t := create_tween()
+	t.tween_property(self, "global_position", origin + dir * distance, 0.08) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(self, "global_position", origin, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await t.finished
+
+
+# Thiêu đốt: không cộng dồn, lấy sát thương cao hơn và thời gian dài hơn
+func apply_burn(dmg: int, turns: int) -> void:
+	burn_damage = maxi(burn_damage, dmg)
+	burn_turns = maxi(burn_turns, turns)
+	show_floating_text("Thiêu đốt", Color("#E0782B"))
+	queue_redraw()
+
+
+# Gọi mỗi đầu vòng
+func tick_burn() -> void:
+	if burn_turns <= 0 or is_dead:
+		return
+	take_damage(burn_damage)
+	burn_turns -= 1
+	if burn_turns <= 0:
+		burn_damage = 0
+	queue_redraw()
+
+
+# ---------- Hiệu ứng tiêu diệt ----------
 func die() -> void:
 	if is_dead:
 		return

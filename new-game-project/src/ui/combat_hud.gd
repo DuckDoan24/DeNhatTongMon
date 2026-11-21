@@ -1,9 +1,7 @@
 class_name CombatHUD
 extends CanvasLayer
 
-signal action_selected(action_id: int)
-
-enum Action { MOVE, BASIC_ATTACK, ENERGIZE, WAIT }
+signal action_selected(action_id: String)
 
 const HUD_HEIGHT := 150
 const SLOTS_PER_PAGE := 10
@@ -18,21 +16,21 @@ var color_gold := Color("#C9A227")
 var color_mist := Color("#8B9199")
 
 # Nhãn chữ thay icon (chưa có asset). Sau này thêm khóa "icon" rồi gán texture cho nút.
-var action_defs := {
-	Action.MOVE: {"label": "Di\nchuyển", "title": "Di chuyển",
-		"desc": "Đi tới ô trong tầm di chuyển.\nKhông kết thúc lượt."},
-	Action.BASIC_ATTACK: {"label": "Đánh\nthường", "title": "Đánh thường",
-		"desc": "Đánh một kẻ địch trong tầm.\nKết thúc lượt."},
-	Action.ENERGIZE: {"label": "Tụ\nkhí", "title": "Tụ khí",
-		"desc": "Hồi 25% Linh lực tối đa.\nKết thúc lượt."},
-	Action.WAIT: {"label": "Bỏ\nlượt", "title": "Bỏ lượt",
-		"desc": "Kết thúc lượt mà không làm gì."},
+var base_action_defs := {
+	"move": {"label": "Di\nchuyển", "display_name": "Di chuyển",
+		"description": "Đi tới ô trong tầm di chuyển.\nKhông kết thúc lượt."},
+	"basic_attack": {"label": "Đánh\nthường", "display_name": "Đánh thường",
+		"description": "Đánh một kẻ địch trong tầm.\nKết thúc lượt."},
+	"energize": {"label": "Tụ\nkhí", "display_name": "Tụ khí",
+		"description": "Hồi 25% Linh lực tối đa.\nKết thúc lượt."},
+	"wait": {"label": "Bỏ\nlượt", "display_name": "Bỏ lượt",
+		"description": "Kết thúc lượt mà không làm gì."},
 }
 
 var unit: Unit = null
-var actions: Array[int] = []      # các hành động của đơn vị đang chọn
+var actions: Array[String] = []      # các hành động của đơn vị đang chọn
 var page := 0
-var active_action := -1           # hành động đang được chọn (-1 là chưa chọn)
+var active_action := ""           # hành động đang được chọn (-1 là chưa chọn)
 var _last_sig: Array = []
 
 var root: PanelContainer
@@ -59,33 +57,39 @@ func _ready() -> void:
 func set_unit(new_unit: Unit) -> void:
 	unit = new_unit
 	page = 0
-	active_action = -1
+	active_action = ""
 	actions = _build_actions(unit)
 	_last_sig = []
 	_refresh()
 
 
-func set_active_action(id: int) -> void:
+func set_active_action(id: String) -> void:
 	active_action = id
 	_last_sig = []
 	_refresh()
 
 
 # Danh sách hành động của đơn vị. Sau này nối thêm kỹ năng vào đây.
-func _build_actions(u: Unit) -> Array[int]:
-	var list: Array[int] = []
+func _build_actions(u: Unit) -> Array[String]:
+	var list: Array[String] = []
 	if u == null:
 		return list
-	list.append(Action.MOVE)
-	list.append(Action.BASIC_ATTACK)
-	list.append(Action.ENERGIZE)
-	list.append(Action.WAIT)
+	list.append("move")
+	list.append("basic_attack")
+	if unit.team == Unit.Team.PLAYER:
+		list.append("energize")
+		list.append("wait")
+	for skill in u.skills:
+		list.append(skill)
 	return list
 
 
-func _is_action_enabled(id: int) -> bool:
+@warning_ignore("unused_parameter")
+func _is_action_enabled(id: String) -> bool:
 	if unit == null or unit.is_dead or unit.busy or unit.is_taken_turn:
 		return false
+	if base_action_defs.get(id) == null:
+		return unit.energy >= Db.skill(id).energy_cost
 	return true
 
 
@@ -286,9 +290,18 @@ func _refresh_slots() -> void:
 			_style_slot(b, "empty")
 			continue
 		var id := actions[idx]
-		var def: Dictionary = action_defs[id]
-		b.text = def["label"]
-		b.tooltip_text = "%s [%d]\n%s" % [def["title"], (i + 1) % 10, def["desc"]]
+		var def: Dictionary = {}
+		if base_action_defs.get(id) != null:
+			print("basic")
+			def = base_action_defs[id]
+		else:
+			print(Db.skill(id))
+			def = inst_to_dict(Db.skill(id))
+		if def.get("label") != null: #Fix: đồng nhất String "label" và "id"
+			b.text = def["label"]
+		else: 
+			b.text = def["id"]
+		b.tooltip_text = "%s [%d]\n%s" % [def["display_name"], (i + 1) % 10, def["description"]]
 		if not _is_action_enabled(id):
 			b.disabled = true
 			_style_slot(b, "disabled")

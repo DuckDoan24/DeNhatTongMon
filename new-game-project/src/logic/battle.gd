@@ -1,7 +1,7 @@
 class_name Battle
 extends Node2D
 
-enum Mode { NONE, MOVE, ATTACK }
+enum Mode { NONE, MOVE, ATTACK, SKILL }
 
 signal player_unit_died(unit_data: DiscipleData)
 signal battle_finished(won: bool)
@@ -10,7 +10,8 @@ signal battle_finished(won: bool)
 
 @onready var level_container: Node2D = $LevelContainer
 
-var player_names := ["Lăng Phong", "Hàn Nguyệt", "Mộ Tuyết"]
+var runner: SkillRunner
+var active_skill: SkillData = null
 
 var move_fill := Color(0.24, 0.43, 0.56, 0.35)
 var move_outline := Color(0.24, 0.43, 0.56, 0.9)
@@ -127,6 +128,7 @@ func _confirm_deploy() -> void:
 	phase = Phase.COMBAT
 
 	ai = EnemyAI.new(level)
+	runner = SkillRunner.new(level)
 	turn_manager = TurnManager.new(level)      # phải tạo SAU khi xếp quân xong
 	turn_manager.turn_started.connect(_on_turn_started)
 	turn_manager.start_battle()
@@ -172,6 +174,8 @@ func _drop_drag() -> void:
 
 # Theo dõi kéo và thả ở _input để nhận được cả khi thả chuột lên thanh dưới màn hình
 func _input(event: InputEvent) -> void:
+	if mode == Mode.SKILL and event is InputEventMouseMotion:
+		_update_skill_preview()
 	if drag_unit == null:
 		return
 	if event is InputEventMouseMotion:
@@ -197,13 +201,19 @@ func select(unit: Unit) -> void:
 
 func _set_mode(new_mode: Mode) -> void:
 	mode = new_mode
+	if mode != Mode.SKILL:
+		active_skill = null
+		if level:
+			level.overlay.clear_preview()
 	match mode:
 		Mode.MOVE:
-			hud.set_active_action(CombatHUD.Action.MOVE)
+			hud.set_active_action("move")
 		Mode.ATTACK:
-			hud.set_active_action(CombatHUD.Action.BASIC_ATTACK)
+			hud.set_active_action("basic_attack")
+		Mode.SKILL:
+			hud.set_active_action(active_skill.name)
 		_:
-			hud.set_active_action(-1)
+			hud.set_active_action("")
 	_refresh_overlay()
 
 
@@ -220,27 +230,39 @@ func _refresh_overlay() -> void:
 			level.overlay.show_cells(cells, move_fill, move_outline)
 		Mode.ATTACK:
 			level.overlay.show_cells(level.board.cells_in_range(unit_selected.cell, unit_selected.attack_range), attack_fill, attack_outline)
+		Mode.SKILL:
+			level.overlay.show_cells(runner.target_cells(active_skill, unit_selected), attack_fill, attack_outline)
 		_:
 			level.overlay.clear()
 
 
 # ---------- Hành động chọn trên HUD ----------
-func _on_hud_action(action_id: int) -> void:
+func _on_hud_action(action_id: String) -> void:
 	var unit := unit_selected
 	if unit == null or unit.busy or not turn_manager.can_act(unit):
 		return
 	match action_id:
-		CombatHUD.Action.MOVE:
+		"move":
 			_set_mode(Mode.NONE if mode == Mode.MOVE else Mode.MOVE)   # bấm lại để hủy
-		CombatHUD.Action.BASIC_ATTACK:
+		"basic_attack":
 			_set_mode(Mode.NONE if mode == Mode.ATTACK else Mode.ATTACK)
-		CombatHUD.Action.ENERGIZE:
+		"energize":
 			_set_mode(Mode.NONE)
 			await unit.energize()
 			turn_manager.end_turn(unit)
-		CombatHUD.Action.WAIT:
+		"wait":
 			_set_mode(Mode.NONE)
 			turn_manager.end_turn(unit)
+		_:
+			if mode == Mode.SKILL and active_skill.name == action_id:
+				_set_mode(Mode.NONE)                   
+				return
+			var reason := runner.can_use(active_skill, unit)
+			if reason != "":
+				unit.show_floating_text(reason, Color("#8B9199"))
+				return
+			_set_mode(Mode.SKILL)
+			return
 
 
 func _try_move(unit: Unit, cell: Vector2i) -> void:
@@ -251,6 +273,7 @@ func _try_move(unit: Unit, cell: Vector2i) -> void:
 		return
 	level.overlay.clear()
 	await unit.move_along(level.board, path)
+	level.on_unit_moved(unit, path)
 	turn_manager.take_turn()
 	if unit == unit_selected and not unit.is_dead:
 		_refresh_overlay()
@@ -272,6 +295,27 @@ func _try_attack(attacker: Unit, target: Unit) -> void:
 	turn_manager.end_turn(attacker)
 
 
+func _cast_skill(cell: Vector2i) -> void:
+	var unit := unit_selected
+	var skill := active_skill
+	_set_mode(Mode.NONE)
+	var session := _session
+	await runner.execute(skill, unit, cell)
+	if session != _session:
+		return
+	turn_manager.end_turn(unit)      
+
+
+func _update_skill_preview() -> void:
+	if level == null or runner == null or unit_selected == null or active_skill == null:
+		return
+	var cell := _mouse_cell()
+	if runner.is_valid_target(active_skill, unit_selected, cell):
+		level.overlay.show_preview(runner.affected_cells(active_skill, unit_selected, cell))
+	else:
+		level.overlay.clear_preview()
+
+
 # ---------- Lượt và AI ----------
 func _on_turn_started(team: Unit.Team) -> void:
 	select(null)
@@ -287,6 +331,7 @@ func _run_unit_ai(unit: Unit, session: int) -> void:
 			unit.cell, target_cell, level.board, unit.move_remain, level.get_blocked_cells(unit))
 		if not path.is_empty():
 			await unit.move_along(level.board, path)
+			level.on_unit_moved(unit, path)
 			if session != _session:
 				return
 	var target: Unit = decision["target"]
@@ -349,6 +394,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	var cell := level.board.world_to_cell(get_global_mouse_position())
 	var clicked := level.find_unit_at_cell(cell)
+	
+	if mode == Mode.SKILL and unit_selected != null and not unit_selected.busy:
+		if runner.is_valid_target(active_skill, unit_selected, cell):
+			_cast_skill(cell)
+			return
+		if not (clicked and clicked.team == turn_manager.current_turn and not clicked.is_taken_turn):
+			unit_selected.show_floating_text("Mục tiêu không hợp lệ", Color("#8B9199"))
+			return
 	
 	# Chưa chọn ai: chỉ chọn được đơn vị của người chơi
 	if unit_selected == null:

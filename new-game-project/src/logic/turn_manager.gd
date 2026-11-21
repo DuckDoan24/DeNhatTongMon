@@ -65,6 +65,7 @@ func _start_round() -> void:
 	current_turn = first_team
 	if not _has_pending(current_turn):
 		current_turn = _other(current_turn)
+	level.tick_round_effects()
 	round_started.emit(round_number)
 	turn_started.emit(current_turn)
 

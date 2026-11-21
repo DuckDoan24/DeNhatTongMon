@@ -281,5 +281,6 @@ func to_unit_props() -> Dictionary:
 		"attack_range": attack_range,
 		"color": color,
 		"avatar": avatar,
+		"skills": skills,
 		"data": self,         # Unit giữ tham chiếu tới chính đệ tử này
 	}
