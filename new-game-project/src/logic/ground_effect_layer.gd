@@ -2,29 +2,43 @@ class_name GroundEffectLayer
 extends Node2D
 
 var board: HexMap
-var fire := {}              # {ô: {"turns": số vòng còn lại, "dmg": sát thương mỗi lần}}
+var fire_wall := {}              # {ô: {"turns": số vòng còn lại, "dmg": sát thương mỗi lần}}
+var fire_tile := {}              # {ô: {"turns": số vòng còn lại, "dmg": sát thương mỗi lần}}
 var flashes: Array = []     # [{"cells": Array, "color": Color, "alpha": float}]
 
 
-func add_fire(cell: Vector2i, turns: int, dmg: int) -> void:
-	var cur: Dictionary = fire.get(cell, {})
-	fire[cell] = {
-		"turns": maxi(turns, int(cur.get("turns", 0))),
-		"dmg": maxi(dmg, int(cur.get("dmg", 0))),
-	}
+func add_fire(skill: SkillData, cell: Vector2i, turns: int, dmg: int) -> void:
+	if skill.special == "fire_wall":
+		fire_wall[cell] = {
+			"turns": turns,
+			"dmg": dmg,
+		}
+	if skill.special == "ground_fire":
+		fire_tile[cell] = {
+			"turns": turns,
+			"dmg": dmg,
+		}
 	queue_redraw()
 
 
-func fire_damage_at(cell: Vector2i) -> int:
-	return int(fire.get(cell, {}).get("dmg", 0))
+func path_fire_damage(cell: Vector2i) -> int:
+	return int(fire_wall.get(cell, {}).get("dmg", 0))
+
+
+func turn_start_fire_damage(cell: Vector2i) -> int:
+	return int(fire_tile.get(cell, {}).get("dmg", 0))
 
 
 # Hết một vòng: giảm thời gian cháy, bỏ ô hết hạn
 func tick_round() -> void:
-	for c in fire.keys():
-		fire[c]["turns"] -= 1
-		if fire[c]["turns"] <= 0:
-			fire.erase(c)
+	for c in fire_wall.keys():
+		fire_wall[c]["turns"] -= 1
+		if fire_wall[c]["turns"] <= 0:
+			fire_wall.erase(c)
+	for c in fire_tile.keys():
+		fire_tile[c]["turns"] -= 1
+		if fire_tile[c]["turns"] <= 0:
+			fire_tile.erase(c)
 	queue_redraw()
 
 
@@ -64,7 +78,11 @@ func _hex(cell: Vector2i, scale: float) -> PackedVector2Array:
 func _draw() -> void:
 	if board == null or board.tile_set == null:
 		return
-	for c in fire:
+	#Fix: dùng asset cho ô lửa, tường lửa
+	for c in fire_tile:
+		draw_colored_polygon(_hex(c, 0.9), Color(0.88, 0.47, 0.17, 0.55))
+		draw_colored_polygon(_hex(c, 0.55), Color(0.95, 0.7, 0.25, 0.6))
+	for c in fire_wall:
 		draw_colored_polygon(_hex(c, 0.9), Color(0.88, 0.47, 0.17, 0.55))
 		draw_colored_polygon(_hex(c, 0.55), Color(0.95, 0.7, 0.25, 0.6))
 	for f in flashes:

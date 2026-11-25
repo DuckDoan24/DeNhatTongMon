@@ -131,7 +131,7 @@ func _confirm_deploy() -> void:
 	runner = SkillRunner.new(level)
 	turn_manager = TurnManager.new(level)      # phải tạo SAU khi xếp quân xong
 	turn_manager.turn_started.connect(_on_turn_started)
-	turn_manager.start_battle()
+	turn_manager.start_battle(true)
 
 
 func _mouse_cell() -> Vector2i:
@@ -211,7 +211,7 @@ func _set_mode(new_mode: Mode) -> void:
 		Mode.ATTACK:
 			hud.set_active_action("basic_attack")
 		Mode.SKILL:
-			hud.set_active_action(active_skill.name)
+			hud.set_active_action(active_skill.id)
 		_:
 			hud.set_active_action("")
 	_refresh_overlay()
@@ -254,13 +254,15 @@ func _on_hud_action(action_id: String) -> void:
 			_set_mode(Mode.NONE)
 			turn_manager.end_turn(unit)
 		_:
-			if mode == Mode.SKILL and active_skill.name == action_id:
+			if mode == Mode.SKILL and active_skill.display_name == action_id:
 				_set_mode(Mode.NONE)                   
 				return
-			var reason := runner.can_use(active_skill, unit)
+			var cur_skill: SkillData = Db.skill(action_id)
+			var reason := runner.can_use(cur_skill, unit)
 			if reason != "":
 				unit.show_floating_text(reason, Color("#8B9199"))
 				return
+			active_skill = cur_skill
 			_set_mode(Mode.SKILL)
 			return
 

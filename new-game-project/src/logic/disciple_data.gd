@@ -175,11 +175,11 @@ func to_next_realm():
 
 # ---------- Dùng vật phẩm ----------
 func pill_efficiency() -> float:
-	return 1 - (USE_PENALTY ** pill_uses)
+	return 1 - (USE_PENALTY * pill_uses)
 
 
 func scroll_efficiency() -> float:
-	return 1 - (USE_PENALTY ** scroll_uses)
+	return 1 - (USE_PENALTY * scroll_uses)
 
 
 # Điểm tu vi thực nhận nếu dùng ngay bây giờ (đã trừ hiệu quả và không vượt mốc đột phá)

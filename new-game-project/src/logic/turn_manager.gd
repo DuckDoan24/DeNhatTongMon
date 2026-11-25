@@ -36,8 +36,9 @@ func take_turn() -> void:
 
 # Gọi ĐÚNG MỘT lần khi đơn vị kết thúc lượt: sau Đánh thường, Kỹ năng, Tụ Khí hoặc Chờ
 # (không gọi sau khi chỉ di chuyển). Gọi cả khi đơn vị chết giữa chừng.
-func end_turn(unit: Unit) -> void:
-	unit.is_taken_turn = true
+func end_turn(unit) -> void:
+	if is_instance_valid(unit):
+		unit.is_taken_turn = true
 	is_mid_turn = false
 	_advance()
 

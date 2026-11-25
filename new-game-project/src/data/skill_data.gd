@@ -1,7 +1,7 @@
 class_name SkillData
 extends Resource
 
-enum Shape { SINGLE, LINE, ARC, AREA, SELF, DASH }   # Một mục tiêu, Thẳng, Vòng cung, Vùng, Bản thân, Lao tới
+enum Shape { SINGLE, LINE, ARC, POINT, AREA, SELF, DASH }   # Một mục tiêu, Thẳng, Vòng cung, Vùng, Bản thân, Lao tới
 
 @export var id := ""                  # khóa tra cứu, không đổi sau khi đã có file lưu
 @export var display_name := ""

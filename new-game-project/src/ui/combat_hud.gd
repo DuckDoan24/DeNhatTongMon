@@ -76,9 +76,8 @@ func _build_actions(u: Unit) -> Array[String]:
 		return list
 	list.append("move")
 	list.append("basic_attack")
-	if unit.team == Unit.Team.PLAYER:
-		list.append("energize")
-		list.append("wait")
+	list.append("energize")
+	list.append("wait")
 	for skill in u.skills:
 		list.append(skill)
 	return list
@@ -292,10 +291,8 @@ func _refresh_slots() -> void:
 		var id := actions[idx]
 		var def: Dictionary = {}
 		if base_action_defs.get(id) != null:
-			print("basic")
 			def = base_action_defs[id]
 		else:
-			print(Db.skill(id))
 			def = inst_to_dict(Db.skill(id))
 		if def.get("label") != null: #Fix: đồng nhất String "label" và "id"
 			b.text = def["label"]

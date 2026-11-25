@@ -10,8 +10,12 @@ description = "Tạo 3 ô lửa liền kề, tồn tại 2 lượt;
 gây sát thương 50% ATK cho kẻ
 địch đi qua"
 energy_cost = 20
+shape = 3
 range_cells = 3
-damage_ratio = 0.5
+damage_ratio = 0.0
+burn_ratio = 0.5
+burn_turns = 2
 required_realm = 1
 required_mastery_level = 200
+special = "fire_wall"
 metadata/_custom_type_script = "uid://bnx31784vcleu"

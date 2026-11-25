@@ -90,18 +90,20 @@ func get_blocked_cells(except: Unit = null) -> Dictionary:
 	return blocked
 
 
-func add_fire_tile(cell: Vector2i, turns: int, damage: int) -> void:
-	ground_effects.add_fire(cell, turns, damage)
+func add_fire_tile(skill: SkillData, cell: Vector2i, turns: int, damage: int) -> void:
+	ground_effects.add_fire(skill, cell, turns, damage)
 
 
-# Gọi sau khi một đơn vị di chuyển hoặc bị đẩy: chịu sát thương ở mỗi ô lửa trên đường
+# Gọi sau khi một đơn vị di chuyển hoặc bị đẩy: chỉ chịu sát thương từ ô lửa trên đường 1 lần
 func on_unit_moved(unit: Unit, path: Array) -> void:
+	var is_damaged: bool = false
 	for c in path:
 		if unit.is_dead:
 			return
-		var dmg := ground_effects.fire_damage_at(c)
-		if dmg > 0:
+		var dmg := ground_effects.path_fire_damage(c)
+		if dmg > 0 and not is_damaged:
 			unit.take_damage(dmg)
+			is_damaged = true
 
 
 # Gọi khi bắt đầu mỗi vòng mới: ô lửa đốt đơn vị đang đứng trên đó, thiêu đốt gây sát thương
@@ -112,7 +114,7 @@ func tick_round_effects() -> void:
 	for u in units:
 		if u.is_dead:
 			continue
-		var dmg := ground_effects.fire_damage_at(u.cell)
+		var dmg := ground_effects.turn_start_fire_damage(u.cell)
 		if dmg > 0:
 			u.take_damage(dmg)
 		if not u.is_dead:

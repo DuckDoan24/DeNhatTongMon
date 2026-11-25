@@ -1,8 +1,6 @@
 class_name HexMap
 extends TileMapLayer
 
-@export var extra_blocked_cells: Array[Vector2i] = []
-
 # Chuyển tọa độ màn hình/thế giới sang ô
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	return local_to_map(to_local(world_pos))
@@ -16,12 +14,10 @@ func is_on_board(cell: Vector2i) -> bool:
 	return get_cell_source_id(cell) != -1
 
 func is_blocked(cell: Vector2i) -> bool:
-	if extra_blocked_cells.has(cell):
-		return true
-	if tile_set == null or tile_set.get_custom_data_layer_by_name("blocked") == -1:
+	if tile_set == null or tile_set.get_custom_data_layer_by_name("is_blocked") == -1:
 		return false
 	var data := get_cell_tile_data(cell)
-	return data != null and bool(data.get_custom_data("blocked"))
+	return data != null and data.get_custom_data("is_blocked")
 
 # Tạm thời: mọi ô trên bản đồ đều đi được. Sau này thêm vật cản ở đây.
 func is_walkable(cell: Vector2i) -> bool:

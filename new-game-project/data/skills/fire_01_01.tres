@@ -10,6 +10,7 @@ description = "80% ATK, gây thiêu đốt với sát
 thương 10% ATK trong 3 lượt"
 energy_cost = 10
 shape = 2
+range_cells = 4
 damage_ratio = 0.8
 burn_ratio = 0.1
 burn_turns = 3

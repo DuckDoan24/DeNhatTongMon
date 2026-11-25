@@ -8,7 +8,6 @@ signal shop_changed
 signal inventory_changed
 
 
-const USE_PENALTY := 0.05    #Fix: Chuyển sang DiscipleData # mỗi lần dùng trong tháng, hiệu quả các lần dùng sau giảm 5%
 # Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
 # GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
 const BREAKTHROUGH_ITEMS := {0: "dot_pha_dan", 1: "dot_pha_dan", 2: "truc_co_dan"}
@@ -78,7 +77,11 @@ func _ready() -> void:
 	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
 	_init_training()
 	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
+	var d1: DiscipleData = roster[0]
+	d1.skills = ["sword_01_01", "sword_01_02", "sword_01_03", "sword_01_04", "sword_01_05"]
 	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
+	var d2: DiscipleData = roster[1]
+	d2.skills = ["fire_01_01", "fire_01_02", "fire_01_03", "fire_01_04", "fire_01_05"]
 	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
 	refresh_recruit_checks()
 	refresh_shop()

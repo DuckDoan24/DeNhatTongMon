@@ -138,13 +138,17 @@ func affected_cells(skill: SkillData, caster: Unit, cell: Vector2i) -> Array[Vec
 	return out
 
 
-# 3 ô liền kề: ô nhắm cùng hai ô kề nó ở phía xa người dùng
+# Hỏa tường: 3 ô thẳng hàng: ô nhắm ở giữa, hai ô kề hai bên vuông góc với hướng bắn
 func _fire_wall_cells(caster: Unit, cell: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [cell]
 	var dir := direction_vector(caster.cell, cell)
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
-	for d in [dir, dir.rotated(PI / 3.0)]:
+	# Hướng vuông góc, snap về bội số của 60° (hướng kề trên lưới hex)
+	var step := PI / 3.0
+	var side_angle := roundf(dir.rotated(PI / 2.0).angle() / step) * step
+	var side_dir := Vector2.from_angle(side_angle)
+	for d in [side_dir, -side_dir]:
 		var n := _step_dir(cell, d)
 		if board.is_walkable(n) and not out.has(n):
 			out.append(n)
@@ -202,7 +206,7 @@ func _apply_effects(skill: SkillData, caster: Unit, target_cell: Vector2i,
 		if makes_fire:
 			for c in cells:
 				if c != caster.cell:
-					level.add_fire_tile(c, skill.burn_turns, burn)
+					level.add_fire_tile(skill, c, skill.burn_turns, burn)
 		else:
 			for u in victims:
 				if _alive(u):
@@ -287,6 +291,8 @@ func _play_cast(skill: SkillData, caster: Unit, target_cell: Vector2i, cells: Ar
 				await caster.lunge(to)
 			else:
 				await _fly(from, to, color, 0.2, false)
+		SkillData.Shape.POINT:
+			await level.get_tree().create_timer(0.1).timeout
 		SkillData.Shape.LINE:
 			var end: Vector2 = to
 			if not cells.is_empty():
