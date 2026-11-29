@@ -6,7 +6,8 @@ signal buildings_changed    # đổi cấp công trình hoặc Bậc
 signal training_changed
 signal shop_changed
 signal inventory_changed
-
+signal month_advanced     
+signal state_loaded
 
 # Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
 # GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
@@ -66,6 +67,7 @@ var roster: Array[DiscipleData] = []        # đệ tử còn sống
 var fallen: Array[DiscipleData] = []        # đã hy sinh (cho Linh Vị Đường)
 var recruit_checks: int = 0    # ứng viên ở Chiêu Hiền Đường
 var _next_id := 1
+var _loading := false
 var shop_stock: Array = []    # mỗi phần tử: {"kind": "item" | "technique", "id": String}
 var tournament: Tournament = null
 var tournament_counter: int = TOURNAMENT_INTERVAL
@@ -75,16 +77,66 @@ var injured_disciples: Array[DiscipleData] = []
 
 func _ready() -> void:
 	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
+	new_game()
+
+
+func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = []) -> void:
+	_loading = true
+	sect_name = p_sect_name
+	spirit_stones = 400
+	month = 1
+	sect_rank = 5
+	building_levels = {
+		"chieu_hien": 1, "bach_bao": 1, "tu_linh": 1, "dien_vo": 1, "de_tu": 1,
+	}
+	sect_schools.clear()
+	if p_schools.is_empty():
+		sect_schools.append("Kiếm thuật")
+	else:
+		for s in p_schools:
+			sect_schools.append(str(s))
+	owned_techniques.clear()
+	owned_techniques.append_array(["sword_01", "fire_01"])   #Fix: thành rỗng khi có màn tạo tông môn
+	inventory = {"tu_khi_dan": 3, "dot_pha_dan": 1}          # tạm để thử
+	roster.clear()
+	fallen.clear()
+	recruit_checks = 0
+	_next_id = 1
+	shop_stock.clear()
+	tournament = null
+	tournament_counter = TOURNAMENT_INTERVAL
+	dungeon_cleared.clear()
+	for i in DUNGEON_COUNT:
+		dungeon_cleared.append(false)
+	dungeon_party.clear()
+	injured_disciples.clear()
+	training_slots = {}
 	_init_training()
+	_loading = false
+
+	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
 	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
+	#Fix:
 	var d1: DiscipleData = roster[0]
 	d1.skills = ["sword_01_01", "sword_01_02", "sword_01_03", "sword_01_04", "sword_01_05"]
 	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
+	#Fix:
 	var d2: DiscipleData = roster[1]
 	d2.skills = ["fire_01_01", "fire_01_02", "fire_01_03", "fire_01_04", "fire_01_05"]
 	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
 	refresh_recruit_checks()
 	refresh_shop()
+	_emit_all()
+
+
+func _emit_all() -> void:
+	stats_changed.emit()
+	buildings_changed.emit()
+	roster_changed.emit()
+	training_changed.emit()
+	shop_changed.emit()
+	inventory_changed.emit()
+	state_loaded.emit()
 
 
 # ---------- Thời gian ----------
@@ -97,10 +149,15 @@ func advance_month() -> void:
 	dungeon_party.clear()
 	for d in injured_disciples:
 		d.injury = false
+	injured_disciples.clear()
+	for d in roster:                              # hiệu quả đan dược, quyển trục hồi lại mỗi tháng
+		d.pill_uses = 0
+		d.scroll_uses = 0
 	tournament_counter -= 1
 	month += 1
 	if (month - 1) % REFRESH_INTERVAL == 0:       # tháng 4, 7, 10, ...
 		refresh_recruit_checks()
+	month_advanced.emit()
 
 
 func months_until_refresh() -> int:
@@ -385,7 +442,7 @@ func item_count(item_id: String) -> int:
 	return int(inventory.get(item_id, 0))
 
 
-func _consume_item(item_id: String) -> void:
+func consume_item(item_id: String) -> void:
 	var n := item_count(item_id) - 1
 	if n <= 0:
 		inventory.erase(item_id)
@@ -469,11 +526,156 @@ func on_disciple_fall(d: DiscipleData, mode: String):
 			0:
 				mark_dead(d)
 			1:
-				var pre_realm: int = mini(d.realm_index - 1, 0)
-				var re:int = d.cultivation_points - d.REALM_THRESHOLDS[pre_realm]
-				d.cultivation_points -= re
+				d.cultivation_points -= roundi((d.cultivation_points - DiscipleData.REALM_THRESHOLDS[d.realm_index]) * 0.15)
 			2:
 				d.injury = true
 				injured_disciples.append(d)
 			3:
 				return
+
+
+# ---------- Lưu / tải ----------
+# Quy ước: chỉ lưu dữ liệu gốc. Đệ tử được lưu một lần trong "roster" hoặc "fallen";
+# ô luyện tập, đội Bí Cảnh và danh sách bị thương chỉ lưu id đệ tử, tải xong nối lại.
+
+func _id_of(d: DiscipleData) -> int:
+	return d.id if d != null else -1
+
+
+func _ids_of(arr: Array) -> Array:
+	return arr.map(func(x): return _id_of(x))
+
+
+func to_dict() -> Dictionary:
+	var slots := {}
+	for bid in training_slots:
+		var arr: Array = []
+		for slot in training_slots[bid]:
+			arr.append({
+				"disciple": _id_of(slot["disciple"]),
+				"technique": slot["technique"],
+			})
+		slots[bid] = arr
+	return {
+		"sect_name": sect_name,
+		"spirit_stones": spirit_stones,
+		"month": month,
+		"sect_rank": sect_rank,
+		"building_levels": building_levels.duplicate(),
+		"sect_schools": sect_schools.duplicate(),
+		"owned_techniques": owned_techniques.duplicate(),
+		"inventory": inventory.duplicate(),
+		"roster": roster.map(func(x): return x.to_dict()),
+		"fallen": fallen.map(func(x): return x.to_dict()),
+		"training_slots": slots,
+		"recruit_checks": recruit_checks,
+		"next_id": _next_id,
+		"shop_stock": shop_stock.duplicate(true),
+		"tournament": tournament.to_dict() if tournament != null else null,
+		"tournament_counter": tournament_counter,
+		"dungeon_cleared": dungeon_cleared.duplicate(),
+		"dungeon_party": _ids_of(dungeon_party),
+		"injured": _ids_of(injured_disciples),
+	}
+
+
+# Trả về false (và không đổi trạng thái hiện tại) nếu bản lưu thiếu hoặc hỏng.
+func load_from_dict(d: Dictionary) -> bool:
+	for key in ["sect_name", "spirit_stones", "month", "sect_rank", "roster", "next_id"]:
+		if not d.has(key):
+			push_error("Bản lưu thiếu trường '%s'." % key)
+			return false
+
+	# 1) Dựng vào biến tạm, chưa đụng tới trạng thái thật
+	var t_roster: Array[DiscipleData] = []
+	var by_id := {}
+	for raw in d["roster"]:
+		var x := DiscipleData.from_dict(raw)
+		if x == null:
+			return false
+		t_roster.append(x)
+		by_id[x.id] = x
+	var t_fallen: Array[DiscipleData] = []
+	for raw in d.get("fallen", []):
+		var x := DiscipleData.from_dict(raw)
+		if x == null:
+			return false
+		t_fallen.append(x)
+
+	var t_levels := {}
+	for k in d.get("building_levels", {}):
+		t_levels[str(k)] = int(d["building_levels"][k])
+	for bid in building_levels:                      # đủ khóa kể cả bản lưu cũ
+		if not t_levels.has(bid):
+			t_levels[bid] = 1
+
+	var t_schools: Array[String] = []
+	for s in d.get("sect_schools", []):
+		t_schools.append(str(s))
+	var t_techs: Array[String] = []
+	for s in d.get("owned_techniques", []):
+		t_techs.append(str(s))
+	var t_inv := {}
+	for k in d.get("inventory", {}):
+		t_inv[str(k)] = int(d["inventory"][k])
+
+	var t_slots := {}
+	var saved_slots: Dictionary = d.get("training_slots", {})
+	for bid in ["tu_linh", "dien_vo"]:
+		var arr: Array = []
+		var saved: Array = saved_slots.get(bid, [])
+		for i in MAX_SLOTS:
+			var slot := {"disciple": null, "technique": ""}
+			if i < saved.size():
+				var holder = by_id.get(int(saved[i].get("disciple", -1)), null)
+				if holder != null:
+					slot["disciple"] = holder
+					slot["technique"] = str(saved[i].get("technique", ""))
+			arr.append(slot)
+		t_slots[bid] = arr
+
+	var t_cleared: Array[bool] = []
+	var saved_cleared: Array = d.get("dungeon_cleared", [])
+	for i in DUNGEON_COUNT:
+		t_cleared.append(bool(saved_cleared[i]) if i < saved_cleared.size() else false)
+
+	var t_tour: Tournament = null
+	var raw_tour = d.get("tournament", null)
+	if raw_tour is Dictionary:
+		t_tour = Tournament.from_dict(raw_tour)
+
+	# 2) Gán một lần, setter không phát tín hiệu trong lúc này
+	_loading = true
+	sect_name = str(d["sect_name"])
+	spirit_stones = int(d["spirit_stones"])
+	month = int(d["month"])
+	sect_rank = int(d["sect_rank"])
+	building_levels = t_levels
+	sect_schools = t_schools
+	owned_techniques = t_techs
+	inventory = t_inv
+	roster = t_roster
+	fallen = t_fallen
+	training_slots = t_slots
+	recruit_checks = int(d.get("recruit_checks", 0))
+	_next_id = int(d["next_id"])
+	shop_stock = d.get("shop_stock", []).duplicate(true)
+	tournament = t_tour
+	tournament_counter = int(d.get("tournament_counter", TOURNAMENT_INTERVAL))
+	dungeon_cleared = t_cleared
+	dungeon_party = _resolve(d.get("dungeon_party", []), by_id)
+	injured_disciples = _resolve(d.get("injured", []), by_id)
+	_loading = false
+
+	# 3) Phát lại tín hiệu
+	_emit_all()
+	return true
+
+
+func _resolve(ids: Array, by_id: Dictionary) -> Array[DiscipleData]:
+	var out: Array[DiscipleData] = []
+	for id in ids:
+		var x = by_id.get(int(id), null)
+		if x != null:
+			out.append(x)
+	return out

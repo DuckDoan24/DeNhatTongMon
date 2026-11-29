@@ -156,7 +156,7 @@ func train_technique(tech_id: String, point: int):
 func unlock_skills(tech_id: String):
 	var technique_data = Db.technique(tech_id)
 	for skill in technique_data.unlocked_skills(masteries[tech_id], realm_index):
-		if skill not in skills:
+		if not skills.has(skill.id):
 			skills.append(skill.id)
 
 
@@ -206,7 +206,7 @@ func use_pill(item_id: String) -> String:
 		return "Hiệu quả đan dược trong tháng này đã hết."
 	cultivation_points += gain
 	pill_uses += 1
-	GameState._consume_item(item_id)
+	GameState.consume_item(item_id)
 	return ""
 
 
@@ -233,7 +233,7 @@ func use_scroll(item_id: String, tech_id: String) -> String:
 		return "Hiệu quả quyển trục trong tháng này đã hết."
 	masteries[tech_id] = int(masteries.get(tech_id, 0)) + gain
 	scroll_uses += 1
-	GameState._consume_item(item_id)
+	GameState.consume_item(item_id)
 	return ""
 
 
@@ -263,7 +263,7 @@ func breakthrough() -> String:
 	var reason := breakthrough_block_reason()
 	if reason != "":
 		return reason
-	GameState._consume_item(breakthrough_item_for())
+	GameState.consume_item(breakthrough_item_for())
 	realm_index += 1
 	recompute_stats()           # Máu, Sức mạnh, Linh lực tăng theo hệ số cảnh giới
 	GameState.roster_changed.emit()
@@ -284,3 +284,70 @@ func to_unit_props() -> Dictionary:
 		"skills": skills,
 		"data": self,         # Unit giữ tham chiếu tới chính đệ tử này
 	}
+
+
+# ---------- Lưu / tải ----------
+# Chỉ lưu dữ liệu gốc. max_health, strength, max_energy, move_range, attack_range, color
+# được tính lại bằng recompute_stats() sau khi tải. `avatar` chưa lưu (hiện chưa được gán).
+
+func to_dict() -> Dictionary:
+	var school_id := ""
+	if school != null:
+		school_id = str(Db.schools.find_key(school))
+	return {
+		"id": id,
+		"name": display_name,
+		"school": school_id,
+		"quality": quality,
+		"alive": alive,
+		"realm_index": realm_index,
+		"cultivation_points": cultivation_points,
+		"skills": skills.duplicate(),
+		"pending_skills": pending_skills.duplicate(),
+		"masteries": masteries.duplicate(),
+		"busy_in": busy_in,
+		"injury": injury,
+		"death_month": death_month,
+		"death_place": death_place,
+		"pill_uses": pill_uses,
+		"scroll_uses": scroll_uses,
+	}
+
+
+# Trả về null nếu bản lưu hỏng (không tìm thấy hệ phái). JSON trả số dạng float nên ép int().
+static func from_dict(d: Dictionary) -> DiscipleData:
+	var school_id := str(d.get("school", ""))
+	var sch: SchoolData = Db.school(school_id)
+	if sch == null:
+		push_error("Bản lưu: không tìm thấy hệ phái '%s'." % school_id)
+		return null
+
+	var x := DiscipleData.new()      # không dùng create(): create() đặt lại điểm tu vi
+	x.school = sch
+	x.id = int(d.get("id", 0))
+	x.display_name = str(d.get("name", "Đệ tử"))
+	var q := str(d.get("quality", "Phàm phẩm"))
+	x.quality = q if QUALITY_MULT.has(q) else "Phàm phẩm"
+	x.alive = bool(d.get("alive", true))
+	x.realm_index = clampi(int(d.get("realm_index", 0)), 0, REALM_NAMES.size() - 1)
+	x.cultivation_points = int(d.get("cultivation_points", 0))
+	x.busy_in = str(d.get("busy_in", ""))
+	x.injury = bool(d.get("injury", false))
+	x.death_month = int(d.get("death_month", 0))
+	x.death_place = str(d.get("death_place", ""))
+	x.pill_uses = int(d.get("pill_uses", 0))
+	x.scroll_uses = int(d.get("scroll_uses", 0))
+
+	for s in d.get("skills", []):
+		if not x.skills.has(str(s)):          # tự dọn bản trùng do lỗi cũ
+			x.skills.append(str(s))
+	for s in d.get("pending_skills", []):
+		if not x.pending_skills.has(str(s)):
+			x.pending_skills.append(str(s))
+
+	var raw_m: Dictionary = d.get("masteries", {})
+	for k in raw_m:
+		x.masteries[str(k)] = int(raw_m[k])   # masteries là Dictionary[String, int]
+
+	x.recompute_stats()
+	return x

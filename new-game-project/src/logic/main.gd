@@ -29,7 +29,9 @@ func _ready() -> void:
 	
 	start_menu = StartMenu.new()
 	add_child(start_menu)
-	start_menu.start_pressed.connect(func(): _show_screen(Screen.SECT))
+	start_menu.start_pressed.connect(_on_new_game)
+	start_menu.save_loaded.connect(_on_save_loaded)
+	sect.main_menu_requested.connect(_on_main_menu_requested)
 	
 	team_select = TeamSelect.new()
 	add_child(team_select)
@@ -45,9 +47,12 @@ func _ready() -> void:
 
 func _show_screen(s: Screen) -> void:
 	screen = s
+	SaveService.autosave_enabled = (s == Screen.SECT)     # chỉ tự lưu ở màn Tông môn
 	if s != Screen.BATTLE:
 		battle.unload_level()
 	start_menu.visible = s == Screen.START
+	if s == Screen.START:
+		start_menu.refresh()
 	if s == Screen.SECT:
 		sect.open_screen()
 	else:
@@ -59,6 +64,28 @@ func _show_screen(s: Screen) -> void:
 		team_select.open(level_names[pending_index], pool, is_dungeon, can_auto)
 	else:
 		team_select.close()
+
+
+func _on_new_game() -> void:
+	GameState.new_game()
+	fall_disciples.clear()
+	pending_index = -1
+	_show_screen(Screen.SECT)
+
+
+func _on_save_loaded() -> void:
+	var from_backup := SaveService.last_load_from_backup
+	fall_disciples.clear()
+	pending_index = -1
+	_show_screen(Screen.SECT)
+	if from_backup:
+		sect.show_message("Đã khôi phục bản lưu",
+			"Bản lưu chính bị hỏng, game đã tải từ bản dự phòng (lần lưu trước đó).")
+
+
+func _on_main_menu_requested() -> void:
+	SaveService.autosave()                             # lưu rồi mới về menu
+	_show_screen(Screen.START)
 
 
 func _on_level_chosen(index: int) -> void:
@@ -76,6 +103,7 @@ func _on_team_confirmed(party: Array, auto: bool) -> void:
 		sect.show_message("Tự động chiến đấu",
 			"Cả đội đã vượt qua %s.\nNhận được %d Linh thạch.\nCác đệ tử tham gia nghỉ ngơi cho tới hết tháng này." % [
 				level_names[pending_index], r["reward"]])
+		SaveService.autosave()
 		return
 	_show_screen(Screen.BATTLE)
 	battle.start_level(levels[pending_index], party)
@@ -112,6 +140,7 @@ func _on_battle_finished(won: bool) -> void:
 		for d in fall_disciples:
 			GameState.on_disciple_fall(d, "dai_hoi")
 	fall_disciples.clear()
+	SaveService.autosave()                             # lưu sau khi đã áp dụng kết quả trận
 
 
 func _unhandled_input(event: InputEvent) -> void:

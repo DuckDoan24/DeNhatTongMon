@@ -80,3 +80,33 @@ func _simulate_rest(from_level: int) -> void:
 		for m in range(current.size() >> 1):
 			next[m] = current[2 * m] if randf() < 0.5 else current[2 * m + 1]
 	champion = levels[levels.size() - 1][0]
+
+
+# ---------- Lưu / tải ----------
+func to_dict() -> Dictionary:
+	return {
+		"player_name": player_name,
+		"levels": levels.duplicate(true),
+		"current_level": current_level,
+		"finished": finished,
+		"eliminated": eliminated,
+		"champion": champion,
+	}
+
+
+static func from_dict(d: Dictionary) -> Tournament:
+	var t := Tournament.new(str(d.get("player_name", "")))   # _init bắt buộc có tên; levels bị ghi đè ngay sau
+	var raw_levels: Array = d.get("levels", [])
+	if raw_levels.size() == t.levels.size():
+		var rebuilt: Array = []
+		for row in raw_levels:
+			var r: Array = []
+			for n in row:
+				r.append(str(n))
+			rebuilt.append(r)
+		t.levels = rebuilt
+	t.current_level = clampi(int(d.get("current_level", 0)), 0, ROUND_NAMES.size() - 1)
+	t.finished = bool(d.get("finished", false))
+	t.eliminated = bool(d.get("eliminated", false))
+	t.champion = str(d.get("champion", ""))
+	return t

@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal tournament_fight_requested(round_index: int)
 signal dungeon_level_requested(index: int)
+signal main_menu_requested
 
 const BUTTON_SIZE := Vector2(270, 64)
 const INFO_SIZE := Vector2(260, 56)
@@ -39,6 +40,7 @@ var linh_vi_window: GraveyardWindow
 var dai_hoi_window: TournamentWindow
 var dungeon_window: DungeonWindow
 var message_window: MessageWindow
+var save_window: SaveSlotWindow
 
 var name_label: Label
 var stones_label: Label
@@ -68,6 +70,7 @@ func _hide_windows() -> void:
 	dai_hoi_window.visible = false
 	dungeon_window.visible= false
 	message_window.visible = false
+	save_window.visible = false
 
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
@@ -118,6 +121,8 @@ func _build_ui() -> void:
 	next_month.pressed.connect(func(): GameState.advance_month())
 	right.add_child(next_month)
 	next_month_button = next_month
+	right.add_child(_make_side_button("Lưu game", func(): save_window.open_window()))
+	right.add_child(_make_side_button("Menu chính", func(): main_menu_requested.emit()))
 	
 	# 9 nút công trình, đặt theo tỉ lệ màn hình
 	for def in buildings:
@@ -183,9 +188,22 @@ func _build_ui() -> void:
 	dungeon_window.level_chosen.connect(func(i: int): dungeon_level_requested.emit(i))
 	message_window = MessageWindow.new()
 	add_child(message_window)
+	save_window = SaveSlotWindow.new(SaveSlotWindow.Mode.SAVE)
+	add_child(save_window)
 	
 	GameState.stats_changed.connect(_refresh_lock)
 	_refresh_lock()
+
+func _make_side_button(text: String, on_pressed: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, INFO_SIZE.y)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 22)
+	UiStyle.apply_button(b)
+	b.pressed.connect(on_pressed)
+	return b
+
 
 func _info_box(parent: Control) -> Label:
 	var panel := PanelContainer.new()
