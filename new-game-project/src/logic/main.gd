@@ -42,7 +42,10 @@ func _ready() -> void:
 	battle.battle_finished.connect(_on_battle_finished)
 	team_select.cancelled.connect(func(): _show_screen(Screen.SECT))
 	
+	NetworkService.auth_changed.connect(_on_auth_changed)
+	NetworkService.session_expired.connect(_on_session_expired)
 	_show_screen(Screen.START)
+	_validate_session_in_background()
 
 
 func _show_screen(s: Screen) -> void:
@@ -52,6 +55,7 @@ func _show_screen(s: Screen) -> void:
 		battle.unload_level()
 	start_menu.visible = s == Screen.START
 	if s == Screen.START:
+		_sync_owner()                 # chọn thư mục bản lưu theo tài khoản trước khi vẽ menu
 		start_menu.refresh()
 	if s == Screen.SECT:
 		sect.open_screen()
@@ -86,6 +90,36 @@ func _on_save_loaded() -> void:
 func _on_main_menu_requested() -> void:
 	SaveService.autosave()                             # lưu rồi mới về menu
 	_show_screen(Screen.START)
+
+
+# ---------- Tài khoản ----------
+# Mỗi tài khoản có thư mục bản lưu riêng (user://saves/u<id>/), khách dùng user://saves/guest/.
+# Chỉ đổi thư mục khi đang ở menu chính, để ván đang chơi không bị chuyển bản lưu giữa chừng.
+func _sync_owner() -> void:
+	var owner_id := "guest"
+	if NetworkService.is_logged_in():
+		owner_id = "u%d" % NetworkService.user_id
+	SaveService.set_owner_id(owner_id)
+
+
+func _on_auth_changed(_logged_in: bool) -> void:
+	if screen == Screen.START:
+		_sync_owner()
+		start_menu.refresh()
+
+
+func _on_session_expired() -> void:
+	if screen == Screen.START:
+		start_menu.show_notice("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.")
+	elif screen == Screen.SECT:
+		sect.show_message("Phiên đăng nhập hết hạn",
+			"Game vẫn được lưu trên máy này. Hãy đăng nhập lại ở menu chính để tiếp tục dùng tài khoản.")
+
+
+# Mở game với phiên đã lưu: hỏi máy chủ token còn dùng được không. Offline thì giữ nguyên.
+func _validate_session_in_background() -> void:
+	if NetworkService.is_logged_in():
+		await NetworkService.validate_session()
 
 
 func _on_level_chosen(index: int) -> void:
