@@ -140,8 +140,10 @@ func validate_session() -> Dictionary:
 
 
 # ---------------------------------------------------------------- Bản lưu trên máy chủ
-func list_saves() -> Dictionary:
-	return await request_api("GET", "/api/saves")       # data["saves"]: [{slot, revision, updated_at, meta, checksum}]
+# quick = true: chờ tối đa 5 giây và không thử lại (dùng khi người chơi đang đợi, vd. mở cửa sổ Tải game)
+func list_saves(quick: bool = false) -> Dictionary:
+	var opts := {"timeout": 5.0, "retries": 0} if quick else {}
+	return await request_api("GET", "/api/saves", null, opts)       # data["saves"]: [{slot, revision, updated_at, meta, checksum}]
 
 
 # Thành công: data là envelope {version, meta, checksum, body}, revision là ETag.

@@ -5,7 +5,6 @@ signal start_pressed        # Game mới
 signal save_loaded          # đã tải xong một bản lưu (từ Tiếp tục hoặc Tải game)
 
 var continue_button: Button
-var load_button: Button
 var message_label: Label
 var load_window: SaveSlotWindow
 var account_label: Label
@@ -22,9 +21,8 @@ func _ready() -> void:
 # Main gọi mỗi khi quay về menu hoặc khi đăng nhập/đăng xuất:
 # cập nhật nút theo bản lưu của chủ sở hữu hiện tại (khách hoặc tài khoản) và khu vực tài khoản.
 func refresh() -> void:
-	var has_save := SaveService.has_any_save()
-	continue_button.disabled = not has_save
-	load_button.disabled = not (has_save or NetworkService.is_logged_in())   # máy mới: bản lưu có thể chỉ nằm trên máy chủ
+	# Tiếp tục mở bảng chọn slot. Máy mới đã đăng nhập vẫn bấm được: bản lưu có thể chỉ nằm trên máy chủ.
+	continue_button.disabled = not (SaveService.has_any_save() or NetworkService.is_logged_in())
 	message_label.text = ""
 	_refresh_account()
 
@@ -70,10 +68,8 @@ func _build_ui() -> void:
 	column.add_child(gap)
 
 	column.add_child(_make_button("Game mới", func(): start_pressed.emit()))
-	continue_button = _make_button("Tiếp tục", _on_continue_pressed)
+	continue_button = _make_button("Tiếp tục", func(): load_window.open_window())
 	column.add_child(continue_button)
-	load_button = _make_button("Tải game", func(): load_window.open_window())
-	column.add_child(load_button)
 	column.add_child(_make_button("Thoát", func(): get_tree().quit()))
 
 	message_label = Label.new()
@@ -106,19 +102,6 @@ func _build_ui() -> void:
 	load_window.slot_loaded.connect(func(_slot: int): save_loaded.emit())
 	account_window = AccountWindow.new()
 	add_child(account_window)
-
-
-# Tiếp tục = tải ngay bản lưu mới nhất (kể cả tự lưu)
-func _on_continue_pressed() -> void:
-	var slot := SaveService.latest_slot()
-	if slot < 0:
-		refresh()
-		return
-	var err := SaveService.load_from_slot(slot)
-	if err != "":
-		message_label.text = err
-		return
-	save_loaded.emit()
 
 
 # Chưa đăng nhập: mở cửa sổ đăng nhập. Đã đăng nhập: đăng xuất.

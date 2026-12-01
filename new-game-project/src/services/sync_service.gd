@@ -126,7 +126,8 @@ func push_slot(slot: int, expected: int = UNSET) -> Dictionary:
 	_busy.erase(slot)
 	if _dirty.get(slot, false):
 		_dirty.erase(slot)
-		push_slot(slot)
+		if _needs_push(slot):           # chỉ đẩy lại nếu còn thay đổi chưa lên (lần đang chạy có thể đã đủ)
+			push_slot(slot)
 	return r
 
 
@@ -164,18 +165,25 @@ func _push_once(slot: int, expected: int) -> Dictionary:
 
 
 # Đẩy mọi slot có thay đổi chưa lên máy chủ (bỏ qua slot đang xung đột). Gọi khi đăng nhập / có mạng lại.
+# Slot đang bận thì push_slot chỉ đánh dấu: ngay khi lần đang chạy xong (kể cả thất bại do mạng
+# treo/hết giờ) slot sẽ được đẩy lại nếu vẫn chưa đồng bộ.
 func push_pending() -> void:
 	if not can_sync():
 		return
 	for slot in SaveService.SLOT_COUNT:
-		if _conflicts.has(slot) or _busy.get(slot, false):
-			continue
-		var local := SaveService.read_slot(slot)
-		if local.has("error"):
-			continue
-		var st := _state_of(slot)
-		if st.is_empty() or str(st["checksum"]) != str(local["checksum"]):
+		if _needs_push(slot):
 			await push_slot(slot)
+
+
+# Slot có bản cục bộ chưa lên máy chủ (và không đang xung đột)?
+func _needs_push(slot: int) -> bool:
+	if _conflicts.has(slot):
+		return false
+	var local := SaveService.read_slot(slot)
+	if local.has("error"):
+		return false
+	var st := _state_of(slot)
+	return st.is_empty() or str(st["checksum"]) != str(local["checksum"])
 
 
 func _on_auth_changed(logged_in: bool) -> void:
@@ -211,10 +219,10 @@ func pull_slot(slot: int) -> Dictionary:
 	return r
 
 
-func refresh_remote() -> Dictionary:
+func refresh_remote(quick: bool = false) -> Dictionary:
 	if not can_sync():
 		return _fail("not_logged_in", "Chưa đăng nhập.")
-	var r: Dictionary = await NetworkService.list_saves()
+	var r: Dictionary = await NetworkService.list_saves(quick)
 	_ensure_state()
 	if r["ok"]:
 		remote = {}

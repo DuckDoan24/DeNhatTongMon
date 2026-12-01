@@ -16,6 +16,7 @@ const COLOR_WARN := Color("#B7791F")
 var mode: Mode = Mode.SAVE
 var _list: VBoxContainer
 var _armed_slot := -1          # slot đang chờ bấm lần hai để xác nhận ghi đè
+var _checking := false         # đang hỏi máy chủ: khóa nút Tải để không nạp nhầm bản cũ
 
 
 func _init(p_mode: Mode = Mode.SAVE) -> void:
@@ -41,10 +42,12 @@ func _on_sync_changed(_slot: int) -> void:
 func _on_open() -> void:
 	_armed_slot = -1
 	_set_hint("", false)
+	_checking = SyncService.can_sync()
 	_refresh()
-	if SyncService.can_sync():
+	if _checking:
 		_set_hint("Đang kiểm tra máy chủ...", false)
-		var r := await SyncService.refresh_remote()
+		var r := await SyncService.refresh_remote(true)     # tối đa 5 giây, không thử lại
+		_checking = false
 		if not visible:
 			return
 		if r["ok"]:
@@ -56,6 +59,7 @@ func _on_open() -> void:
 
 func _refresh() -> void:
 	for c in _list.get_children():
+		_list.remove_child(c)       # gỡ ngay, không để hàng cũ (nút Tải đã mở) tồn tại đến hết khung hình
 		c.queue_free()
 	for slot in SaveService.SLOT_COUNT:
 		_list.add_child(_make_row(slot))
@@ -131,10 +135,12 @@ func _make_row(slot: int) -> Control:
 		buttons.add_child(save_btn)
 	else:
 		if remote_has:
-			buttons.add_child(_make_button("Tải từ máy chủ", 52, _on_pull_and_load.bind(slot)))
+			var pull_btn := _make_button("Tải từ máy chủ", 52, _on_pull_and_load.bind(slot))
+			pull_btn.disabled = _checking
+			buttons.add_child(pull_btn)
 		else:
 			var load_btn := _make_button("Tải", 52, _on_load_pressed.bind(slot))
-			load_btn.disabled = is_empty or is_corrupt
+			load_btn.disabled = is_empty or is_corrupt or _checking
 			buttons.add_child(load_btn)
 	return panel
 
@@ -153,6 +159,8 @@ func _make_button(text: String, height: int, on_pressed: Callable) -> Button:
 
 # ---------- Hành động ----------
 func _on_load_pressed(slot: int) -> void:
+	if _checking:
+		return
 	var err := SaveService.load_from_slot(slot)
 	if err != "":
 		_set_hint(err, true)
