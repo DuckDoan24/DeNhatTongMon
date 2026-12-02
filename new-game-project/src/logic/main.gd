@@ -1,3 +1,4 @@
+class_name Main
 extends Node
 
 # Gán 5 scene màn chơi trong Inspector (level_01.tscn ... level_05.tscn)
@@ -10,11 +11,12 @@ extends Node
 	"Đại Hội: Chung kết",
 ])
 
-enum Screen { START, SECT, LEVELS, TEAM, BATTLE }
+enum Screen { START, SECT, LEVELS, TEAM, BATTLE, CREATE }
 
 @onready var battle: Battle = $Battle
 
 var start_menu: StartMenu
+var create_screen: CreateSectScreen
 var sect: SectScreen
 var team_select: TeamSelect
 #Fix: đang sử dụng index để đánh dấu các màn combat (0..4: bicanh_01..daihoi_ck), sửa lại thành mode
@@ -31,6 +33,12 @@ func _ready() -> void:
 	add_child(start_menu)
 	start_menu.start_pressed.connect(_on_new_game)
 	start_menu.save_loaded.connect(_on_save_loaded)
+	
+	create_screen = CreateSectScreen.new()
+	add_child(create_screen)
+	create_screen.confirmed.connect(_on_sect_created)
+	create_screen.cancelled.connect(func(): _show_screen(Screen.START))
+	
 	sect.main_menu_requested.connect(_on_main_menu_requested)
 	
 	team_select = TeamSelect.new()
@@ -42,6 +50,7 @@ func _ready() -> void:
 	battle.battle_finished.connect(_on_battle_finished)
 	team_select.cancelled.connect(func(): _show_screen(Screen.SECT))
 	
+	TutorialManager.bind(self, sect, battle)
 	NetworkService.auth_changed.connect(_on_auth_changed)
 	NetworkService.session_expired.connect(_on_session_expired)
 	_show_screen(Screen.START)
@@ -54,6 +63,10 @@ func _show_screen(s: Screen) -> void:
 	if s != Screen.BATTLE:
 		battle.unload_level()
 	start_menu.visible = s == Screen.START
+	if s == Screen.CREATE:
+		create_screen.open()
+	else:
+		create_screen.close()
 	if s == Screen.START:
 		_sync_owner()                 # chọn thư mục bản lưu theo tài khoản trước khi vẽ menu
 		start_menu.refresh()
@@ -71,10 +84,15 @@ func _show_screen(s: Screen) -> void:
 
 
 func _on_new_game() -> void:
-	GameState.new_game()
+	_show_screen(Screen.CREATE)            # tạo tông môn trước, rồi hỏi có làm hướng dẫn không
+
+
+func _on_sect_created(sect_name: String, schools: Array, with_tutorial: bool) -> void:
+	GameState.new_game(sect_name, schools, with_tutorial)     # hướng dẫn tự bắt đầu ở màn Tông Môn
 	fall_disciples.clear()
 	pending_index = -1
 	_show_screen(Screen.SECT)
+	SaveService.autosave()
 
 
 func _on_save_loaded() -> void:
@@ -165,7 +183,10 @@ func _on_battle_finished(won: bool) -> void:
 				text += "\nĐã mở khóa cấp độ %d." % (index + 2)
 			sect.show_message("Chiến thắng", text)
 		else:
-			sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
+			if GameState.tutorial_active():
+				sect.show_message("Thất bại", "Cả đội đã gục ngã. Trong buổi hướng dẫn, các đệ tử được cứu về an toàn. Hãy thử lại.")
+			else:
+				sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
 		for d in fall_disciples:
 			GameState.on_disciple_fall(d, "bi_canh")
 	else:                                              # Đại Hội

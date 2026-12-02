@@ -1,0 +1,319 @@
+[
+  {
+	"id": "intro",
+	"say": [
+	  "Tông chủ đã tới rồi! Ta là Vân Trưởng lão, người trông coi {sect} từ thuở khai sơn.",
+	  "Tiểu tông của ta nay chỉ còn hai đệ tử trung thành và 400 Linh thạch. Nhưng chỉ cần có người dẫn dắt, đệ nhất tông môn đâu phải chuyện viển vông.",
+      "Để ta chỉ tông chủ những việc cần làm đầu tiên."
+	]
+  },
+  {
+	"id": "recruit_open",
+	"say": [
+      "Việc đầu tiên: tông môn cần thêm người. Xin tông chủ tới Chiêu Hiền Đường để chiêu mộ đệ tử."
+	],
+	"target": "building:chieu_hien",
+	"wait": "win:recruit"
+  },
+  {
+	"id": "recruit_check",
+	"on_enter": [
+      "force_candidate"
+	],
+	"say": [
+	  "Mỗi lần kiểm tra tư chất sẽ gặp một võ giả. Số lần kiểm tra có hạn và được làm mới mỗi 3 tháng, nên đừng phung phí.",
+      "Xin tông chủ bấm Kiểm tra tư chất."
+	],
+	"target": "recruit_check",
+	"wait": "checked"
+  },
+  {
+	"id": "recruit_do",
+	"say": [
+	  "Tư chất quyết định chỉ số ban đầu và tốc độ tu luyện; tu vi càng cao thì Máu, Sức mạnh và Linh lực càng lớn.",
+      "Võ giả này đủ dùng rồi. Xin tông chủ chiêu mộ."
+	],
+	"target": "recruit_btn",
+	"wait": "roster_min:3",
+	"on_done": [
+      "mark_recruit"
+	]
+  },
+  {
+	"id": "recruit_close",
+	"say": [
+      "Tốt lắm! {recruit} đã gia nhập {sect}. Xin tông chủ đóng cửa sổ này lại."
+	],
+	"target": "close:recruit",
+	"wait": "!win:recruit"
+  },
+  {
+	"id": "dungeon_open",
+	"say": [
+	  "Có người rồi thì cần có Linh thạch. Bí Cảnh là nơi đệ tử săn yêu thú để kiếm tài nguyên, và luôn mở cửa.",
+      "Xin tông chủ nhớ: bình thường, đệ tử bị hạ gục trong Bí Cảnh sẽ chết vĩnh viễn. Riêng hôm nay ta sẽ che chở cho họ. Xin tông chủ vào Bí Cảnh."
+	],
+	"target": "building:bi_canh",
+	"wait": "win:dungeon"
+  },
+  {
+	"id": "dungeon_fight",
+	"say": [
+      "Cấp độ 1 là Rừng Mê, nơi bầy Yêu Lang trú ngụ. Xin tông chủ bấm Chiến đấu."
+	],
+	"target": "dungeon_fight",
+	"wait": "screen:TEAM"
+  },
+  {
+	"id": "team",
+	"needs_screen": "TEAM",
+	"rewind": "dungeon_retry",
+	"say": [
+      "Mỗi trận Bí Cảnh đưa được tối đa 3 đệ tử. Xin tông chủ bấm vào các ô + bên trái để chọn từng đệ tử trong danh sách, chọn đủ cả ba người rồi bấm Xác nhận."
+	],
+	"wait": "screen:BATTLE"
+  },
+  {
+	"id": "battle_deploy",
+	"needs_screen": "BATTLE",
+	"rewind": "dungeon_retry",
+	"say": [
+      "Trước khi trận bắt đầu, tông chủ được sắp xếp quân: giữ chuột trái kéo từng đệ tử rồi thả vào một ô sáng bất kỳ ở ba cột bên trái sàn đấu. Xếp xong thì xác nhận để bắt đầu trận."
+	],
+	"wait": "phase_combat"
+  },
+  {
+	"id": "battle_rules",
+	"needs_screen": "BATTLE",
+	"rewind": "dungeon_retry",
+	"say": [
+      "Luật chiến đấu cơ bản:\n- Hai phe luân phiên nhau ra đơn vị, mỗi đơn vị chỉ đi một lượt trong mỗi vòng đấu.\n- Đến lượt phe ta, bấm chuột trái chọn một đệ tử: đệ tử được di chuyển, rồi thực hiện một hành động (Đánh thường, Kỹ năng, Tụ Khí hoặc Chờ).\n- Thực hiện hành động xong là kết thúc lượt của đệ tử đó.\nHạ hết Yêu Lang để thắng trận. Chúc tông chủ chiến thắng!"
+	]
+  },
+  {
+	"id": "battle_play",
+	"needs_screen": "BATTLE",
+	"rewind": "dungeon_retry",
+	"silent": true,
+	"wait": "dungeon_cleared"
+  },
+  {
+	"id": "after_battle",
+	"say": [
+      "Thắng rồi! Phần thưởng lần đầu đã vào kho, và cấp này được mở khóa đánh tự động. Xin tông chủ đóng bảng thông báo để tiếp tục."
+	],
+	"wait": "!win:message"
+  },
+  {
+	"id": "month_end_1",
+	"say": [
+	  "Thời gian của tông môn tính theo tháng. Các đệ tử vừa ra Bí Cảnh sẽ nghỉ ngơi cho tới hết tháng này.",
+      "Kết quả luyện tập ở các công trình cũng chỉ được nhận khi sang tháng. Xin tông chủ bấm Sang tháng."
+	],
+	"target": "next_month",
+	"wait": "month_min:2"
+  },
+  {
+	"id": "tu_linh_open",
+	"say": [
+      "Một tháng mới bắt đầu, các đệ tử đã khỏe lại. Giờ cho {recruit} tu luyện để tăng Tu vi: xin tông chủ tới Tụ Linh Trận."
+	],
+	"target": "building:tu_linh",
+	"wait": "win:tu_linh"
+  },
+  {
+	"id": "tu_linh_slot",
+	"say": [
+      "Mỗi công trình có sức chứa nhất định, và đệ tử đã vào một hoạt động thì không làm hoạt động khác trong tháng. Xin tông chủ bấm vào ô + để chọn đệ tử."
+	],
+	"target": "slot:tu_linh",
+	"wait": "picker:tu_linh"
+  },
+  {
+	"id": "tu_linh_pick",
+	"say": [
+      "Xin tông chủ chọn {recruit}."
+	],
+	"target": "pick_recruit:tu_linh",
+	"wait": "slot:tu_linh"
+  },
+  {
+	"id": "tu_linh_close",
+	"say": [
+      "Ô đã ghi sẵn điểm Tu vi nhận được khi sang tháng: +{tu_vi}, nhân thêm theo tốc độ tu luyện của tư chất. Đệ tử sẽ ở lại ô này qua các tháng cho tới khi tông chủ đổi, nên không phải xếp lại mỗi tháng. Xin tông chủ đóng cửa sổ lại."
+	],
+	"target": "close:tu_linh",
+	"wait": "!win:tu_linh"
+  },
+  {
+	"id": "month_end_2",
+	"say": [
+      "Giờ xin tông chủ bấm Sang tháng để nhận kết quả."
+	],
+	"target": "next_month",
+	"wait": "month_min:3"
+  },
+  {
+	"id": "hall_open",
+	"say": [
+      "Xong một tháng tu luyện. Muốn xem Tu vi của đệ tử, xin tông chủ vào Đệ Tử Viện."
+	],
+	"target": "building:de_tu",
+	"wait": "win:hall"
+  },
+  {
+	"id": "hall_info",
+	"say": [
+	  "Tu vi của {recruit} đã tăng nhờ một tháng ở Tụ Linh Trận. Sau này, tông chủ chọn một đệ tử trong danh sách ở đây là xem được chỉ số, Tu vi và kỹ năng chi tiết của người đó.",
+      "Khi đủ điểm Tu vi của cảnh giới hiện tại, đệ tử cần dùng vật phẩm đột phá để lên cảnh giới kế tiếp, và chỉ số cũng mạnh lên theo."
+	]
+  },
+  {
+	"id": "hall_close",
+	"say": [
+      "Xin tông chủ đóng cửa sổ lại. Tiếp theo là công pháp."
+	],
+	"target": "close:hall",
+	"wait": "!win:hall"
+  },
+  {
+	"id": "shop_open",
+	"on_enter": [
+      "grant_bonus"
+	],
+	"say": [
+	  "Công pháp mở ra các kỹ năng chiến đấu. Ta xin tặng tông chủ 350 Linh thạch để mua công pháp đầu tiên.",
+      "Xin tông chủ tới Bách Bảo Điện."
+	],
+	"target": "building:bach_bao",
+	"wait": "win:bach_bao"
+  },
+  {
+	"id": "shop_buy",
+	"on_enter": [
+      "force_shop"
+	],
+	"say": [
+      "Công pháp {tech} hợp với hệ phái của {recruit}. Xin tông chủ bấm Mua."
+	],
+	"target": "buy_tech",
+	"wait": "tech_owned"
+  },
+  {
+	"id": "shop_close",
+	"say": [
+      "Đã có công pháp rồi. Xin tông chủ đóng cửa sổ lại."
+	],
+	"target": "close:bach_bao",
+	"wait": "!win:bach_bao"
+  },
+  {
+	"id": "release_open",
+	"say": [
+      "{recruit} vẫn đang ở Tụ Linh Trận: đệ tử ở lại công trình qua các tháng và tiếp tục nhận điểm mỗi tháng. Nhưng mỗi đệ tử chỉ làm một hoạt động, nên muốn cho {recruit} tập công pháp, ta phải đưa người ra khỏi Tụ Linh Trận trước. Xin tông chủ tới Tụ Linh Trận."
+	],
+	"target": "building:tu_linh",
+	"wait": "win:tu_linh"
+  },
+  {
+	"id": "release_slot",
+	"say": [
+      "Xin tông chủ bấm vào ô đang có {recruit}."
+	],
+	"target": "slot:tu_linh",
+	"wait": "picker:tu_linh"
+  },
+  {
+	"id": "release_clear",
+	"say": [
+      "Xin tông chủ chọn Bỏ chọn đệ tử này."
+	],
+	"target": "pick_first:tu_linh",
+	"wait": "slot_empty:tu_linh"
+  },
+  {
+	"id": "release_close",
+	"say": [
+      "Xong rồi. Xin tông chủ đóng cửa sổ lại."
+	],
+	"target": "close:tu_linh",
+	"wait": "!win:tu_linh"
+  },
+  {
+	"id": "dien_vo_open",
+	"say": [
+	  "Mỗi công pháp có 5 kỹ năng, ứng với 5 mức độ thành thục. Muốn học một kỹ năng, đệ tử phải đồng thời đạt đủ cả Tu vi lẫn độ thành thục mà kỹ năng yêu cầu.",
+      "Độ thành thục tăng khi tập luyện ở Diễn Võ Trường. Xin tông chủ tới đó."
+	],
+	"target": "building:dien_vo",
+	"wait": "win:dien_vo"
+  },
+  {
+	"id": "dien_vo_slot",
+	"say": [
+      "Xin tông chủ bấm ô + lớn để chọn đệ tử."
+	],
+	"target": "slot:dien_vo",
+	"wait": "picker:dien_vo"
+  },
+  {
+	"id": "dien_vo_pick",
+	"say": [
+      "Xin tông chủ chọn {recruit}."
+	],
+	"target": "pick_recruit:dien_vo",
+	"wait": "slot:dien_vo"
+  },
+  {
+	"id": "dien_vo_tech",
+	"say": [
+      "Giờ chọn công pháp để tập: xin tông chủ bấm ô nhỏ viền đỏ bên cạnh."
+	],
+	"target": "tech_slot:dien_vo",
+	"wait": "picker:dien_vo"
+  },
+  {
+	"id": "dien_vo_tech_pick",
+	"say": [
+      "Xin tông chủ chọn công pháp {tech}."
+	],
+	"target": "pick_first:dien_vo",
+	"wait": "slot_tech:dien_vo"
+  },
+  {
+	"id": "dien_vo_close",
+	"say": [
+      "Ô đã hiện điểm thành thục sẽ nhận được. Xin tông chủ đóng cửa sổ lại."
+	],
+	"target": "close:dien_vo",
+	"wait": "!win:dien_vo"
+  },
+  {
+	"id": "month_end_3",
+	"say": [
+      "Xin tông chủ bấm Sang tháng để {recruit} luyện công."
+	],
+	"target": "next_month",
+	"wait": "month_min:4"
+  },
+  {
+	"id": "outro",
+	"final": true,
+	"say": [
+	  "Tông chủ xem này! {recruit} đã học được kỹ năng {skill}.",
+      "Từ nay con đường tới đệ nhất tông môn do tông chủ tự bước. Cứ mỗi 18 tháng, Đại Hội Võ Lâm sẽ khai mạc và bắt buộc mọi đệ tử tham dự, nên hãy bồi dưỡng đệ tử thật kỹ. Chúc tông chủ mã đáo thành công!"
+	],
+	"on_done": [
+      "finish_tutorial"
+	]
+  },
+  {
+	"id": "dungeon_retry",
+	"next": "dungeon_fight",
+	"say": [
+      "Đừng nản lòng, tông chủ. Các đệ tử đã được cứu về an toàn. Xin tông chủ vào Bí Cảnh thử lại."
+	],
+	"target": "building:bi_canh",
+	"wait": "win:dungeon"
+  }
+]

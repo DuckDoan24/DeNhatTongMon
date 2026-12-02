@@ -225,7 +225,7 @@ func _on_check_pressed() -> void:
 	if not GameState.consume_recruit_checks():
 		message_label.text = "Đã hết lượt kiểm tra."
 		return
-	pending = DiscipleData.random(GameState.sect_rank, _used_names())
+	pending = GameState.get_candidate()
 	message_label.text = ""
 	_refresh()
 

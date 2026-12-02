@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("6_ru4yn")
 id = "level_02"
-level_name = "Rừng Mê"
+level_name = "Cửa Cốc"
 mode = "bi_canh"
 enemy_spawns = Array[ExtResource("1_8u2rr")]([ExtResource("2_y0rxt"), ExtResource("3_meoa0"), ExtResource("4_efutc")])
 metadata/_custom_type_script = "uid://dbxv5nfra07r2"

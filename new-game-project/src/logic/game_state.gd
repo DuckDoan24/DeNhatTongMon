@@ -59,7 +59,7 @@ var sect_rank := 5:
 var building_levels := {
 	"chieu_hien": 1, "bach_bao": 1, "tu_linh": 1, "dien_vo": 1, "de_tu": 1,
 }
-var sect_schools: Array[String] = ["Kiếm thuật"]        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
+var sect_schools: Array[String] = []        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
 var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # technique id
 var inventory := {"tu_khi_dan": 3, "dot_pha_dan": 1}      # {id vật phẩm: số lượng}, tạm để thử
 var training_slots := {}   # {id công trình: Array[{"disciple": DiscipleData hoặc null, "technique": String}]}
@@ -75,12 +75,28 @@ var dungeon_cleared: Array[bool] = [false, false]   # đã thắng cấp độ i
 var dungeon_party: Array[DiscipleData] = []         # đệ tử đã đi Bí Cảnh trong tháng này
 var injured_disciples: Array[DiscipleData] = []
 
+# ---------- Hướng dẫn (tutorial) ----------
+const TUTORIAL_BONUS := 350                     # Linh thạch tặng khi tới bước mua công pháp
+const TUTORIAL_DISCIPLE_NAMES := ["Lăng Phong", "Hàn Nguyệt"]    # 2 đệ tử trung thành
+# active: đang làm hướng dẫn; step: id bước hiện tại ("" = chưa bắt đầu);
+# recruit_id: đệ tử chiêu mộ trong hướng dẫn; tech_id: công pháp ép xuất hiện ở Bách Bảo Điện.
+var tutorial := {}
+
 func _ready() -> void:
-	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
 	new_game()
 
 
-func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = []) -> void:
+func _default_tutorial() -> Dictionary:
+	return {
+		"active": false, "step": "", "recruit_id": 0, "tech_id": "",
+		"force_candidate": false, "bonus_given": false,
+	}
+
+
+# with_tutorial = true: tạo 2 đệ tử trung thành và bật hướng dẫn.
+# with_tutorial = false: danh sách đệ tử ban đầu rỗng.
+func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = [],
+		with_tutorial: bool = false) -> void:
 	_loading = true
 	sect_name = p_sect_name
 	spirit_stones = 400
@@ -91,13 +107,12 @@ func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = [])
 	}
 	sect_schools.clear()
 	if p_schools.is_empty():
-		sect_schools.append("Kiếm thuật")
+		sect_schools.append("sword")
 	else:
 		for s in p_schools:
 			sect_schools.append(str(s))
 	owned_techniques.clear()
-	owned_techniques.append_array(["sword_01", "fire_01"])   #Fix: thành rỗng khi có màn tạo tông môn
-	inventory = {"tu_khi_dan": 3, "dot_pha_dan": 1}          # tạm để thử
+	inventory = {}
 	roster.clear()
 	fallen.clear()
 	recruit_checks = 0
@@ -112,20 +127,29 @@ func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = [])
 	injured_disciples.clear()
 	training_slots = {}
 	_init_training()
+	tutorial = _default_tutorial()
 	_loading = false
 
-	# Tạm thời: 3 đệ tử khởi đầu (đủ một đội). Sau này lấy từ phần hướng dẫn.
-	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
-	#Fix:
-	var d1: DiscipleData = roster[0]
-	d1.skills = ["sword_01_01", "sword_01_02", "sword_01_03", "sword_01_04", "sword_01_05"]
-	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
-	#Fix:
-	var d2: DiscipleData = roster[1]
-	d2.skills = ["fire_01_01", "fire_01_02", "fire_01_03", "fire_01_04", "fire_01_05"]
-	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
+	if with_tutorial:
+		tutorial["active"] = true
+		for i in TUTORIAL_DISCIPLE_NAMES.size():
+			var sch := Db.school(sect_schools[i % sect_schools.size()])
+			add_disciple(DiscipleData.create(TUTORIAL_DISCIPLE_NAMES[i], sch, "Phàm phẩm"))
 	refresh_recruit_checks()
 	refresh_shop()
+	_emit_all()
+
+
+# Khởi đầu cũ để thử nghiệm nhanh (3 đệ tử, mở sẵn công pháp, có vật phẩm). Chỉ dùng khi debug.
+func new_game_debug() -> void:
+	new_game("Huyền Thanh Môn", ["Kiếm thuật"], false)
+	owned_techniques.append_array(["sword_01", "fire_01"])
+	inventory = {"tu_khi_dan": 3, "dot_pha_dan": 1}
+	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
+	roster[0].skills = ["sword_01_01", "sword_01_02", "sword_01_03", "sword_01_04", "sword_01_05"]
+	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
+	roster[1].skills = ["fire_01_01", "fire_01_02", "fire_01_03", "fire_01_04", "fire_01_05"]
+	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
 	_emit_all()
 
 
@@ -242,6 +266,10 @@ func disciple_capacity() -> int:
 
 # ---------- Chiêu hiền ----------
 func get_candidate() -> DiscipleData:
+	if tutorial.get("force_candidate", false):       # hướng dẫn: ứng viên đầu tiên được kịch bản hóa
+		tutorial["force_candidate"] = false
+		var sch := Db.school(sect_schools[0])
+		return DiscipleData.create(DiscipleData._random_name(_all_names()), sch, "Phàm phẩm", 0)
 	return DiscipleData.random(sect_rank, _all_names())
 
 
@@ -310,7 +338,7 @@ func preview_tu_vi(d: DiscipleData) -> int:
 
 
 func preview_mastery(d: DiscipleData) -> int:
-	var bonus := SCHOOL_BONUS if sect_schools.has(d.school.name) else 1.0
+	var bonus := SCHOOL_BONUS if sect_schools.has(d.school.id) else 1.0
 	return roundi(MASTERY_POINTS[get_level("dien_vo") - 1] * TRAIN_SPEED[d.quality] * bonus)
 
 
@@ -353,7 +381,7 @@ func set_slot_technique(building_id: String, idx: int, tech_id: String) -> Strin
 	return ""
 
 
-# Áp dụng kết quả luyện tập khi sang tháng, rồi giải phóng mọi ô
+# Áp dụng kết quả luyện tập khi sang tháng
 func apply_training() -> void:
 	for slot in training_slots["tu_linh"]:
 		var d: DiscipleData = slot["disciple"]
@@ -368,6 +396,48 @@ func apply_training() -> void:
 		d.train_technique(tech, preview_mastery(d))
 	training_changed.emit()
 	roster_changed.emit()
+
+# ---------- Hướng dẫn: hàm hỗ trợ ----------
+func tutorial_active() -> bool:
+	return bool(tutorial.get("active", false))
+
+
+func tutorial_recruit() -> DiscipleData:
+	var rid := int(tutorial.get("recruit_id", 0))
+	for d in roster:
+		if d.id == rid:
+			return d
+	return null
+
+
+# Công pháp đầu tiên hợp hệ phái của đệ tử được chiêu mộ trong hướng dẫn
+func tutorial_pick_tech() -> String:
+	var d := tutorial_recruit()
+	if d == null:
+		return ""
+	for tid in Db.techniques.keys():
+		if Db.technique(tid).school == d.school:
+			return str(tid)
+	return ""
+
+
+# Bảo đảm Bách Bảo Điện có công pháp của hướng dẫn (kho ngẫu nhiên và làm mới mỗi tháng)
+func tutorial_force_shop() -> void:
+	var tid: String = str(tutorial.get("tech_id", ""))
+	if tid == "" or owned_techniques.has(tid) or _stock_has_technique(tid):
+		return
+	while shop_stock.size() >= shop_limit():
+		shop_stock.pop_back()
+	shop_stock.push_front({"kind": "technique", "id": tid})
+	shop_changed.emit()
+
+
+# Trận Bí Cảnh trong hướng dẫn bị bỏ dở hoặc thua: trả đội về trạng thái rảnh để thử lại
+func tutorial_reset_dungeon() -> void:
+	for d in dungeon_party:
+		d.busy_in = ""
+	dungeon_party.clear()
+	training_changed.emit()
 
 
 # ---------- Bách Bảo Điện ----------
@@ -519,6 +589,8 @@ func resolve_auto_dungeon(index: int) -> Dictionary:
 
 # ---------- Linh Vị Đường ----------
 func on_disciple_fall(d: DiscipleData, mode: String):
+	if tutorial_active() and mode == "bi_canh":
+		return
 	if mode == "bi_canh":
 		mark_dead(d)
 	elif mode == "dai_hoi":
@@ -576,6 +648,7 @@ func to_dict() -> Dictionary:
 		"dungeon_cleared": dungeon_cleared.duplicate(),
 		"dungeon_party": _ids_of(dungeon_party),
 		"injured": _ids_of(injured_disciples),
+		"tutorial": tutorial.duplicate(),
 	}
 
 
@@ -644,6 +717,16 @@ func load_from_dict(d: Dictionary) -> bool:
 	if raw_tour is Dictionary:
 		t_tour = Tournament.from_dict(raw_tour)
 
+	var t_tutorial := _default_tutorial()          # bản lưu cũ không có khóa này: coi như đã xong
+	var raw_tut = d.get("tutorial", null)
+	if raw_tut is Dictionary:
+		t_tutorial["active"] = bool(raw_tut.get("active", false))
+		t_tutorial["step"] = str(raw_tut.get("step", ""))
+		t_tutorial["recruit_id"] = int(raw_tut.get("recruit_id", 0))
+		t_tutorial["tech_id"] = str(raw_tut.get("tech_id", ""))
+		t_tutorial["force_candidate"] = bool(raw_tut.get("force_candidate", false))
+		t_tutorial["bonus_given"] = bool(raw_tut.get("bonus_given", false))
+
 	# 2) Gán một lần, setter không phát tín hiệu trong lúc này
 	_loading = true
 	sect_name = str(d["sect_name"])
@@ -665,6 +748,7 @@ func load_from_dict(d: Dictionary) -> bool:
 	dungeon_cleared = t_cleared
 	dungeon_party = _resolve(d.get("dungeon_party", []), by_id)
 	injured_disciples = _resolve(d.get("injured", []), by_id)
+	tutorial = t_tutorial
 	_loading = false
 
 	# 3) Phát lại tín hiệu

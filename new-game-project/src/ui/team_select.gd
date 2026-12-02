@@ -262,6 +262,8 @@ func _chosen_count() -> int:
 
 # Cần chọn đủ 3, hoặc đủ số đệ tử hiện có nếu ít hơn 3
 func _required_count() -> int:
+	if GameState.tutorial_active():
+		return mini(SLOT_COUNT, roster.size())
 	return 1
 
 
