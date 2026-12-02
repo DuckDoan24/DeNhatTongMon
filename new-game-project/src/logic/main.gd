@@ -19,6 +19,7 @@ var start_menu: StartMenu
 var create_screen: CreateSectScreen
 var sect: SectScreen
 var team_select: TeamSelect
+var pause_window: PauseWindow
 #Fix: đang sử dụng index để đánh dấu các màn combat (0..4: bicanh_01..daihoi_ck), sửa lại thành mode
 var pending_index := -1         # màn đang chờ xác nhận đội hình
 var screen: Screen = Screen.START
@@ -39,7 +40,15 @@ func _ready() -> void:
 	create_screen.confirmed.connect(_on_sect_created)
 	create_screen.cancelled.connect(func(): _show_screen(Screen.START))
 	
-	sect.main_menu_requested.connect(_on_main_menu_requested)
+	# Cửa sổ tạm dừng (Esc): đặt ở lớp cao để phủ lên mọi màn hình
+	var pause_layer := CanvasLayer.new()
+	pause_layer.layer = 30
+	add_child(pause_layer)
+	pause_window = PauseWindow.new()
+	pause_layer.add_child(pause_window)
+	pause_window.save_requested.connect(func(): sect.open_save_window())
+	pause_window.main_menu_requested.connect(_on_main_menu_requested)
+	pause_window.surrender_requested.connect(_on_surrender_requested)
 	
 	team_select = TeamSelect.new()
 	add_child(team_select)
@@ -59,6 +68,8 @@ func _ready() -> void:
 
 func _show_screen(s: Screen) -> void:
 	screen = s
+	if pause_window != null and pause_window.visible:
+		pause_window.close()
 	SaveService.autosave_enabled = (s == Screen.SECT)     # chỉ tự lưu ở màn Tông môn
 	if s != Screen.BATTLE:
 		battle.unload_level()
@@ -171,7 +182,19 @@ func _on_battle_finished(won: bool) -> void:
 	var index := pending_index
 	await get_tree().create_timer(1.2).timeout         # chờ hiệu ứng tiêu diệt kết thúc
 	if screen != Screen.BATTLE:
-		return                                         # người chơi đã thoát bằng Esc
+		return                                         # người chơi đã đầu hàng trong lúc chờ
+	_apply_battle_result(index, won, false)
+
+
+# Đầu hàng từ cửa sổ tạm dừng (Esc): tính là thua trận. Đệ tử còn sống trở về an toàn,
+# đệ tử đã gục trong trận vẫn chịu hậu quả như bình thường.
+func _on_surrender_requested() -> void:
+	if screen != Screen.BATTLE:
+		return
+	_apply_battle_result(pending_index, false, true)
+
+
+func _apply_battle_result(index: int, won: bool, surrendered: bool) -> void:
 	_show_screen(Screen.SECT)
 	if index <= 1:                                     # Bí Cảnh
 		if won:
@@ -182,14 +205,16 @@ func _on_battle_finished(won: bool) -> void:
 			if r["unlocked_next"]:
 				text += "\nĐã mở khóa cấp độ %d." % (index + 2)
 			sect.show_message("Chiến thắng", text)
+		elif surrendered:
+			var text := "Cả đội đã rút khỏi trận. Đệ tử còn sống trở về an toàn."
+			if not fall_disciples.is_empty():
+				text += "\nĐệ tử đã hy sinh trong Bí Cảnh sẽ không trở lại."
+			sect.show_message("Đầu hàng", text)
 		else:
-			if GameState.tutorial_active():
-				sect.show_message("Thất bại", "Cả đội đã gục ngã. Trong buổi hướng dẫn, các đệ tử được cứu về an toàn. Hãy thử lại.")
-			else:
-				sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
+			sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
 		for d in fall_disciples:
 			GameState.on_disciple_fall(d, "bi_canh")
-	else:                                              # Đại Hội
+	else:                                              # Đại Hội (đầu hàng = thua trận, won = false)
 		#Fix: GameState.report_tournament_match(won)
 		sect.open_tournament()
 		for d in fall_disciples:
@@ -205,5 +230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	match screen:
 		Screen.LEVELS:
 			_show_screen(Screen.SECT)
+		Screen.SECT:
+			pause_window.open_for(PauseWindow.Mode.SECT)
 		Screen.BATTLE:
-			_show_screen(Screen.SECT)
+			pause_window.open_for(PauseWindow.Mode.BATTLE)

@@ -86,6 +86,10 @@ func close_screen() -> void:
 	visible = false
 
 
+func open_save_window() -> void:
+	save_window.open_window()
+
+
 # ---------- Dựng giao diện ----------
 
 func _build_ui() -> void:
@@ -121,8 +125,6 @@ func _build_ui() -> void:
 	next_month.pressed.connect(func(): GameState.advance_month())
 	right.add_child(next_month)
 	next_month_button = next_month
-	right.add_child(_make_side_button("Lưu game", func(): save_window.open_window()))
-	right.add_child(_make_side_button("Menu chính", func(): main_menu_requested.emit()))
 	
 	# 9 nút công trình, đặt theo tỉ lệ màn hình
 	for def in buildings:
@@ -193,16 +195,6 @@ func _build_ui() -> void:
 	
 	GameState.stats_changed.connect(_refresh_lock)
 	_refresh_lock()
-
-func _make_side_button(text: String, on_pressed: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, INFO_SIZE.y)
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 22)
-	UiStyle.apply_button(b)
-	b.pressed.connect(on_pressed)
-	return b
 
 
 func _info_box(parent: Control) -> Label:

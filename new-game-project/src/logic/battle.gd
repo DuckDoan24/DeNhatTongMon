@@ -325,8 +325,10 @@ func _on_turn_started(team: Unit.Team) -> void:
 		_run_enemy_turn()
 
 
-func _run_unit_ai(unit: Unit, session: int) -> void:
-	var decision := ai.plan(unit)
+func _run_unit_ai(session: int) -> void:
+	var units: Array[Unit] = level.get_alive_units(Unit.Team.ENEMY).filter(turn_manager.can_act)
+	var decision := ai.plan(units)
+	var unit: Unit = decision["unit"]
 	var target_cell: Vector2i = decision["cell"]
 	if target_cell != unit.cell:
 		var path := PathFinding.find_path(
@@ -341,6 +343,7 @@ func _run_unit_ai(unit: Unit, session: int) -> void:
 		await unit.attack(target)
 		if session != _session:
 				return
+	turn_manager.end_turn(unit)
 	await get_tree().create_timer(0.25).timeout   # nghỉ ngắn giữa các đơn vị
 
 
@@ -349,13 +352,10 @@ func _run_enemy_turn() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if session != _session or level.count_alive(Unit.Team.PLAYER) == 0:
 		return
-	for unit in level.get_alive_units(Unit.Team.ENEMY):
-		if turn_manager.can_act(unit):
-			await _run_unit_ai(unit, session)
-			if session != _session:
-				return
-			turn_manager.end_turn(unit)
-			return
+	await _run_unit_ai(session)
+	if session != _session:
+		return
+	return
 
 
 func _on_unit_died(unit: Unit) -> void:
