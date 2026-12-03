@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://b5rrra8rdw05u"]
+
+[ext_resource type="Script" uid="uid://deq11slee81qq" path="res://src/data/enemy_spawns_data.gd" id="1_qqqq8"]
+[ext_resource type="Script" uid="uid://dbxv5nfra07r2" path="res://src/data/level_data.gd" id="2_c2nqe"]
+[ext_resource type="Resource" uid="uid://dhi880fo7e6iv" path="res://data/level/tournament_02/tournament_02_enemy_01.tres" id="2_gxjkg"]
+[ext_resource type="Resource" uid="uid://dfiyqbdcw7yun" path="res://data/level/tournament_02/tournament_02_enemy_02.tres" id="3_ad33s"]
+[ext_resource type="Resource" uid="uid://cgys71iwfwef" path="res://data/level/tournament_02/tournament_02_enemy_03.tres" id="4_bjmsh"]
+
+[resource]
+script = ExtResource("2_c2nqe")
+id = "tournament_02"
+level_name = "Bán Kết"
+mode = "dai_hoi"
+enemy_spawns = Array[ExtResource("1_qqqq8")]([ExtResource("2_gxjkg"), ExtResource("3_ad33s"), ExtResource("4_bjmsh")])
+metadata/_custom_type_script = "uid://dbxv5nfra07r2"

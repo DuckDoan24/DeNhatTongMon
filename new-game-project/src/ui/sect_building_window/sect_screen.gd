@@ -272,3 +272,7 @@ func show_message(title: String, text: String) -> void:
 
 func open_tournament() -> void:
 	dai_hoi_window.open_window()
+
+
+func close_tournament() -> void:
+	dai_hoi_window.close()

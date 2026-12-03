@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyDiscipleData" format=3 uid="uid://cbnvgibm5r0we"]
+
+[ext_resource type="Resource" uid="uid://ca7k316dixhbl" path="res://data/schools/fire.tres" id="1_kyeu6"]
+[ext_resource type="Script" uid="uid://cft0fgduqnauu" path="res://src/data/enemy_disciple_data.gd" id="2_ufghr"]
+
+[resource]
+script = ExtResource("2_ufghr")
+school = ExtResource("1_kyeu6")
+realm_index = 1
+skills = Array[String](["fire_01_01", "fire_01_02"])
+id = "enemy_04"
+display_name = "Võ giả Hỏa Tu"
+ai_profile = 2
+metadata/_custom_type_script = "uid://cft0fgduqnauu"

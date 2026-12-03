@@ -88,17 +88,3 @@ func _on_fight_pressed() -> void:
 	var round_index := t.current_level
 	close()
 	fight_requested.emit(round_index)
-
-
-# TẠM ĐỂ THỬ: F1 = thắng trận kế tiếp, F2 = thua. Xóa khi đã có kết quả trận thật.
-func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F1:
-			GameState.report_tournament_match(true)
-			get_viewport().set_input_as_handled()
-			return
-		if event.keycode == KEY_F2:
-			GameState.report_tournament_match(false)
-			get_viewport().set_input_as_handled()
-			return
-	super(event)

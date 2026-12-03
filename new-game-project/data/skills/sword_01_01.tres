@@ -8,5 +8,6 @@ id = "sword_01_01"
 display_name = "Phá Không Trảm"
 description = "100% ATK, đẩy lùi 2"
 energy_cost = 10
+shape = 0
 knockback = 2
 metadata/_custom_type_script = "uid://bnx31784vcleu"

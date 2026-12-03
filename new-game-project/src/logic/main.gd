@@ -26,6 +26,8 @@ var screen: Screen = Screen.START
 var fall_disciples: Array[DiscipleData] = []
 
 func _ready() -> void:
+	GameState.tournament_end.connect(_on_tournament_end)
+	
 	sect = SectScreen.new()
 	add_child(sect)
 	sect.tournament_fight_requested.connect(func(round_index: int): _on_level_chosen(2 + round_index))
@@ -214,13 +216,23 @@ func _apply_battle_result(index: int, won: bool, surrendered: bool) -> void:
 			sect.show_message("Thất bại", "Cả đội đã gục ngã. Đệ tử hy sinh trong Bí Cảnh sẽ không trở lại.")
 		for d in fall_disciples:
 			GameState.on_disciple_fall(d, "bi_canh")
-	else:                                              # Đại Hội (đầu hàng = thua trận, won = false)
-		#Fix: GameState.report_tournament_match(won)
-		sect.open_tournament()
+	else:          
+		sect.open_tournament()                                    # Đại Hội
+		GameState.report_tournament_match(won)
 		for d in fall_disciples:
 			GameState.on_disciple_fall(d, "dai_hoi")
 	fall_disciples.clear()
 	SaveService.autosave()                             # lưu sau khi đã áp dụng kết quả trận
+
+
+func _on_tournament_end(result: int) -> void:
+	sect.close_tournament()
+	if result == 0:
+		sect.show_message("Thất bại", "Tông môn của bạn đã bị loại ngay vòng đầu tiên. Tông môn đã bị giáng 1 bậc")
+	elif result == 3:
+		sect.show_message("Chiến thắng", "Tông môn của bạn đã vô địch Đại Hội Võ Lâm. Tông môn đã được thăng 1 bậc.")
+	else:
+		sect.show_message("Thất bại", "Tông môn đã bị loại khỏi Đại Hội Võ Lâm")
 
 
 func _unhandled_input(event: InputEvent) -> void:

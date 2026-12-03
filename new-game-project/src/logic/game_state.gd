@@ -1,13 +1,14 @@
 extends Node
 
 signal roster_changed
-signal stats_changed        # đổi tên tông môn, Linh thạch, tháng, Bậc
-signal buildings_changed    # đổi cấp công trình hoặc Bậc
+signal stats_changed        # Đổi tên tông môn, Linh thạch, tháng, Bậc
+signal buildings_changed    # Đổi cấp công trình hoặc Bậc
 signal training_changed
 signal shop_changed
 signal inventory_changed
 signal month_advanced     
 signal state_loaded
+signal tournament_end(result: int) # Thông báo cho main kết quả Đại Hội
 
 # Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
 # GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
@@ -142,14 +143,13 @@ func new_game(p_sect_name: String = "Huyền Thanh Môn", p_schools: Array = [],
 
 # Khởi đầu cũ để thử nghiệm nhanh (3 đệ tử, mở sẵn công pháp, có vật phẩm). Chỉ dùng khi debug.
 func new_game_debug() -> void:
-	new_game("Huyền Thanh Môn", ["Kiếm thuật"], false)
+	new_game("test_skill", ["Kiếm thuật"], false)
 	owned_techniques.append_array(["sword_01", "fire_01"])
 	inventory = {"tu_khi_dan": 3, "dot_pha_dan": 1}
-	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm"))
+	add_disciple(DiscipleData.create("Lăng Phong", Db.school("sword"), "Phàm phẩm", 3))
 	roster[0].skills = ["sword_01_01", "sword_01_02", "sword_01_03", "sword_01_04", "sword_01_05"]
-	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm"))
+	add_disciple(DiscipleData.create("Hàn Nguyệt", Db.school("fire"), "Phàm phẩm", 3))
 	roster[1].skills = ["fire_01_01", "fire_01_02", "fire_01_03", "fire_01_04", "fire_01_05"]
-	add_disciple(DiscipleData.create("Mộ Tuyết", Db.school("sword"), "Trung phẩm"))
 	_emit_all()
 
 
@@ -538,6 +538,34 @@ func consume_item(item_id: String) -> void:
 func start_tournament_if_needed() -> void:
 	if tournament_counter == 0 and tournament == null:
 		tournament = Tournament.new(sect_name)
+
+
+func report_tournament_match(player_won: bool) -> void:
+	if tournament == null:
+		return
+	tournament.report_player_result(player_won)
+	if tournament.finished:
+		var result: int = tournament.get_tournament_result()
+		_process_end_tournament(result)
+		tournament_end.emit(result)
+	stats_changed.emit()
+
+
+func _process_end_tournament(result: int) -> void:
+	if result == 0: # Thua vòng đầu
+		sect_rank = mini(5, sect_rank + 1)
+	else: 
+		match result:
+			1:
+				spirit_stones += roundi(100 * (1.5 ** (sect_rank - 1)))
+			2:
+				spirit_stones += roundi(300 * (1.5 ** (sect_rank - 1)))
+			3:
+				spirit_stones += roundi(900 * (1.5 ** (sect_rank - 1)))
+				sect_rank += 1
+	tournament = null
+	advance_month()
+	tournament_counter = TOURNAMENT_INTERVAL
 
 
 # ---------- Bí Cảnh ----------

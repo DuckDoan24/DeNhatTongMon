@@ -9,7 +9,7 @@ display_name = "Thiên Hỏa Lâm Trần"
 description = "Thiêu đốt mọi ô trong vùng. Đơn
 vị bắt đầu lượt trên ô cháy nhận sát thương bằng 50% ATK"
 energy_cost = 60
-shape = 3
+shape = 7
 range_cells = 5
 area_radius = 4
 damage_ratio = 0.5

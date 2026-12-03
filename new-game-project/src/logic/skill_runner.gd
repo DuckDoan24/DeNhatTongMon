@@ -81,6 +81,35 @@ func _disc(center: Vector2i, radius: int) -> Array[Vector2i]:
 	return out
 
 
+# Kỹ năng có hiệu ứng lan quanh ô đích khi chạm mục tiêu
+static func is_area_shape(shape: int) -> bool:
+	return shape == SkillData.Shape.SINGLE_AREA \
+		or shape == SkillData.Shape.ARC_AREA \
+		or shape == SkillData.Shape.POINT_AREA
+
+
+# Các ô nằm giữa `from` và `to` (không tính hai đầu), đi từng bước về phía `to`
+func cells_between(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var c := from
+	for i in 64:                                            # chặn vòng lặp vô hạn
+		var v := _vec(c, to)
+		if v == Vector2.ZERO:
+			break
+		c = _step_dir(c, v)
+		if c == to:
+			break
+		out.append(c)
+	return out
+
+
+func is_path_blocked(from: Vector2i, to: Vector2i) -> bool:
+	for c in cells_between(from, to):
+		if not board.is_walkable(c):
+			return true
+	return false
+
+
 # ---------- Điều kiện dùng, nhắm mục tiêu, xem trước ----------
 
 # Chuỗi rỗng nếu dùng được, ngược lại là lý do
@@ -98,12 +127,19 @@ func target_cells(skill: SkillData, caster: Unit) -> Array[Vector2i]:
 	match skill.shape:
 		SkillData.Shape.SELF:
 			out.append(caster.cell)
-		SkillData.Shape.SINGLE:
-			for c in board.cells_in_range(caster.cell, skill.range_cells):
+		SkillData.Shape.MELEE:
+			for c in board.cells_in_range(caster.cell, 1):      # tầm cố định 1, bỏ qua range_cells
 				var u: Unit = level.find_unit_at_cell(c)
 				if u != null and u.team != caster.team:
 					out.append(c)
+		SkillData.Shape.SINGLE, SkillData.Shape.SINGLE_AREA:
+			for c in board.cells_in_range(caster.cell, skill.range_cells):
+				var u: Unit = level.find_unit_at_cell(c)
+				if u != null and u.team != caster.team and not is_path_blocked(caster.cell, c):
+					out.append(c)
 		_:
+			# LINE, ARC, ARC_AREA, POINT, POINT_AREA, DASH: bấm được mọi ô đi được trong tầm
+			# (ARC và POINT không bị chặn đường đạn)
 			for c in board.cells_in_range(caster.cell, skill.range_cells):
 				if board.is_walkable(c):
 					out.append(c)
@@ -121,18 +157,16 @@ func affected_cells(skill: SkillData, caster: Unit, cell: Vector2i) -> Array[Vec
 		return _fire_wall_cells(caster, cell)
 	var out: Array[Vector2i] = []
 	match skill.shape:
-		SkillData.Shape.SINGLE:
+		SkillData.Shape.MELEE, SkillData.Shape.SINGLE, SkillData.Shape.ARC, SkillData.Shape.POINT:
 			out.append(cell)
 		SkillData.Shape.SELF:
 			out.append(caster.cell)
-		SkillData.Shape.ARC, SkillData.Shape.AREA:
+		SkillData.Shape.SINGLE_AREA, SkillData.Shape.ARC_AREA, SkillData.Shape.POINT_AREA:
 			out = _disc(cell, skill.area_radius)
 		SkillData.Shape.LINE:
+			# Chỉ bị vật cản chặn (line_cells dừng ở ô không đi được); mọi mục tiêu trên đường đều bị ảnh hưởng
 			var dir := direction_vector(caster.cell, cell)
-			for c in line_cells(caster.cell, dir, skill.range_cells):
-				out.append(c)
-				if not skill.pierce and level.find_unit_at_cell(c) != null:
-					break
+			out = line_cells(caster.cell, dir, skill.range_cells)
 		SkillData.Shape.DASH:
 			out = line_cells(caster.cell, direction_vector(caster.cell, cell), skill.range_cells)
 	return out
@@ -214,8 +248,7 @@ func _apply_effects(skill: SkillData, caster: Unit, target_cell: Vector2i,
 
 	# 3) Đẩy lùi (sau đòn cuối), đơn vị xa nguồn nhất đẩy trước để không chặn nhau
 	if allow_push and skill.knockback > 0:
-		var area_like := skill.shape == SkillData.Shape.AREA or skill.shape == SkillData.Shape.ARC
-		var origin := target_cell if area_like else caster.cell
+		var origin := target_cell if is_area_shape(skill.shape) else caster.cell
 		var pushes: Array = []
 		for u in victims:
 			if _alive(u):
@@ -228,8 +261,7 @@ func _apply_effects(skill: SkillData, caster: Unit, target_cell: Vector2i,
 
 
 func _push_direction(skill: SkillData, caster: Unit, u: Unit, target_cell: Vector2i) -> Vector2:
-	var area_like := skill.shape == SkillData.Shape.AREA or skill.shape == SkillData.Shape.ARC
-	if area_like and u.cell != target_cell:
+	if is_area_shape(skill.shape) and u.cell != target_cell:
 		return direction_vector(target_cell, u.cell)       # ra xa tâm nổ
 	return direction_vector(caster.cell, u.cell)           # ra xa người dùng
 
@@ -286,21 +318,20 @@ func _play_cast(skill: SkillData, caster: Unit, target_cell: Vector2i, cells: Ar
 	var to: Vector2 = board.cell_to_world(target_cell)
 	var color := caster.color
 	match skill.shape:
-		SkillData.Shape.SINGLE:
-			if board.hex_distance(caster.cell, target_cell, 1) <= 1:
-				await caster.lunge(to)
-			else:
-				await _fly(from, to, color, 0.2, false)
-		SkillData.Shape.POINT:
-			await level.get_tree().create_timer(0.1).timeout
+		SkillData.Shape.MELEE:
+			await caster.lunge(to)
+		SkillData.Shape.SINGLE, SkillData.Shape.SINGLE_AREA:
+			await _fly(from, to, color, 0.2, false)             # đường đạn thẳng
 		SkillData.Shape.LINE:
 			var end: Vector2 = to
 			if not cells.is_empty():
 				end = board.cell_to_world(cells[cells.size() - 1])
 			_beam(from, end, color)
 			await level.get_tree().create_timer(0.15).timeout
-		SkillData.Shape.ARC, SkillData.Shape.AREA:
-			await _fly(from, to, color, 0.3, true)
+		SkillData.Shape.ARC, SkillData.Shape.ARC_AREA:
+			await _fly(from, to, color, 0.3, true)              # đường đạn vòng cung
+		SkillData.Shape.POINT, SkillData.Shape.POINT_AREA:
+			await level.get_tree().create_timer(0.1).timeout    # không đường đạn: đòn xuất hiện tại ô đích
 	level.ground_effects.flash(cells, color, 0.4)
 
 

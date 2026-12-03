@@ -10,7 +10,7 @@ description = "80% ATK, xuyên và thiêu đốt mọi
 mục tiêu trên đường với 10% ATK
 trong 5 lượt"
 energy_cost = 45
-shape = 1
+shape = 2
 range_cells = 5
 damage_ratio = 0.8
 pierce = true

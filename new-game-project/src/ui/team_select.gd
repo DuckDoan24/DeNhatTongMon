@@ -1,7 +1,7 @@
 class_name TeamSelect
 extends CanvasLayer
 
-signal confirmed(party: Array, auto: bool)     # thay cho: signal confirmed(party: Array)
+signal confirmed(party: Array, auto: bool)
 signal cancelled
 
 const SLOT_COUNT := 3

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyDiscipleData" format=3 uid="uid://supept38bcwe"]
+
+[ext_resource type="Script" uid="uid://cft0fgduqnauu" path="res://src/data/enemy_disciple_data.gd" id="1_txu2q"]
+[ext_resource type="Resource" uid="uid://d4kp77udltpgl" path="res://data/schools/sword.tres" id="1_yp8vk"]
+
+[resource]
+script = ExtResource("1_txu2q")
+school = ExtResource("1_yp8vk")
+skills = Array[String](["sword_01_01"])
+id = "enemy_01"
+display_name = "Võ giả Kiếm Thuật"
+metadata/_custom_type_script = "uid://cft0fgduqnauu"

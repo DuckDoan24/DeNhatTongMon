@@ -9,7 +9,7 @@ display_name = "Kiếm Khí Phi Tuyến"
 description = "80% ATK, xuyên mọi mục tiêu trên đường
 "
 energy_cost = 15
-shape = 1
+shape = 2
 range_cells = 4
 damage_ratio = 0.8
 pierce = true

@@ -9,6 +9,7 @@ display_name = "Vạn Kiếm Quy Tông"
 description = "Sáu đòn liên tiếp, mỗi đòn 100%
 ATK"
 energy_cost = 50
+shape = 0
 hits = 6
 required_realm = 5
 required_mastery_level = 1625

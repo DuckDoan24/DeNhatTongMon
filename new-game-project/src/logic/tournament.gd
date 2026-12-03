@@ -82,6 +82,17 @@ func _simulate_rest(from_level: int) -> void:
 	champion = levels[levels.size() - 1][0]
 
 
+# Vô địch trả về 3, thua trả về số thứ tự vòng thua (0, 1, 2)
+func get_tournament_result() -> int:
+	if finished:
+		if champion == player_name:
+			return 3 
+		else:
+			return current_level
+	else:
+		return -1
+
+
 # ---------- Lưu / tải ----------
 func to_dict() -> Dictionary:
 	return {
