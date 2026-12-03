@@ -174,12 +174,12 @@ func advance_month() -> void:
 	for d in injured_disciples:
 		d.injury = false
 	injured_disciples.clear()
-	for d in roster:                              # hiệu quả đan dược, quyển trục hồi lại mỗi tháng
+	for d in roster:                              
 		d.pill_uses = 0
 		d.scroll_uses = 0
 	tournament_counter -= 1
 	month += 1
-	if (month - 1) % REFRESH_INTERVAL == 0:       # tháng 4, 7, 10, ...
+	if (month - 1) % REFRESH_INTERVAL == 0:       
 		refresh_recruit_checks()
 	month_advanced.emit()
 
@@ -562,10 +562,12 @@ func _process_end_tournament(result: int) -> void:
 				spirit_stones += roundi(300 * (1.5 ** (sect_rank - 1)))
 			3:
 				spirit_stones += roundi(900 * (1.5 ** (sect_rank - 1)))
-				sect_rank += 1
+				sect_rank -= 1
+	var fallens: Array[DiscipleData] = injured_disciples.duplicate()
 	tournament = null
 	advance_month()
 	tournament_counter = TOURNAMENT_INTERVAL
+	process_tournament_fall(fallens)
 
 
 # ---------- Bí Cảnh ----------
@@ -634,16 +636,23 @@ func on_disciple_fall(d: DiscipleData, mode: String):
 	if mode == "bi_canh":
 		mark_dead(d)
 	elif mode == "dai_hoi":
+		d.injury = true
+		injured_disciples.append(d)
+
+
+
+func process_tournament_fall(fallens: Array[DiscipleData]) -> void:
+	for d in fallens:
 		match randi() % 4:
-			0:
-				mark_dead(d)
-			1:
-				d.cultivation_points -= roundi((d.cultivation_points - DiscipleData.REALM_THRESHOLDS[d.realm_index]) * 0.15)
-			2:
-				d.injury = true
-				injured_disciples.append(d)
-			3:
-				return
+				0:
+					mark_dead(d)
+				1:
+					d.cultivation_points -= roundi((d.cultivation_points - DiscipleData.REALM_THRESHOLDS[d.realm_index]) * 0.15)
+				2:
+					d.injury = true
+					injured_disciples.append(d)
+				3:
+					return
 
 
 # ---------- Lưu / tải ----------

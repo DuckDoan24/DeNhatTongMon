@@ -207,7 +207,7 @@ func execute(skill: SkillData, caster: Unit, target_cell: Vector2i) -> void:
 	caster.busy = false
 
 
-func _alive(u: Unit) -> bool:
+func _alive(u) -> bool:
 	return is_instance_valid(u) and not u.is_dead
 
 

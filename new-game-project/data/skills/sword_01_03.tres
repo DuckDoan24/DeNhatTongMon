@@ -11,6 +11,7 @@ ATK; đòn hai đẩy lùi 1
 
 "
 energy_cost = 20
+shape = 0
 damage_ratio = 0.6
 hits = 2
 knockback = 1

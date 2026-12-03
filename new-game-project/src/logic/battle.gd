@@ -327,6 +327,8 @@ func _on_turn_started(team: Unit.Team) -> void:
 
 func _run_unit_ai(session: int) -> void:
 	var units: Array[Unit] = level.get_alive_units(Unit.Team.ENEMY).filter(turn_manager.can_act)
+	if units.is_empty():
+		return
 	var decision := ai.plan(units)
 	var unit: Unit = decision["unit"]
 	var target_cell: Vector2i = decision["cell"]
