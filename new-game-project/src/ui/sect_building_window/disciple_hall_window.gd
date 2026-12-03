@@ -204,7 +204,7 @@ func _add_tu_vi_controls(d: DiscipleData, bar_max: float, bar_text: String) -> v
 	b.add_theme_font_size_override("font_size", 20)
 	UiStyle.apply_button(b)
 	if reason == "":
-		var item_name: String = ItemData.CATALOG[d.breakthrough_item_for()]["name"]
+		var item_name: String = Db.item(d.breakthrough_item_for()).name
 		b.text = "Đột phá lên %s" % DiscipleData.REALM_NAMES[d.realm_index + 1]
 		b.tooltip_text = "Tiêu hao 1 %s." % item_name
 		b.add_theme_stylebox_override("normal", UiStyle.flat(Color("#EBD98F"), UiStyle.GOLD, 5))

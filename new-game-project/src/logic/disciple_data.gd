@@ -17,8 +17,7 @@ const REALM_NAMES := [
 ]
 const REALM_THRESHOLDS := [0, 300, 690, 1230, 1680, 2265]   #Fix: thay bằng công thức # tu vi cần tích lũy, theo GDD
 # Cảnh giới hiện tại (realm_index) -> vật phẩm đột phá cần có.
-# GDD chỉ có vật phẩm cho Luyện Khí (0, 1) và Luyện Khí Hậu kỳ lên Trúc Cơ (2).
-const BREAKTHROUGH_ITEMS := {0: "dot_pha_dan", 1: "dot_pha_dan", 2: "truc_co_dan"}
+const BREAKTHROUGH_ITEMS := {0: "dot_pha_dan", 1: "dot_pha_dan", 2: "truc_co_dan", 3: "dot_pha_dan", 4: "dot_pha_dan"}
 # Tỉ lệ đại cảnh giới của ứng viên theo Bậc: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần
 const RANK_REALM_WEIGHTS := {
 	5: [100, 0, 0, 0, 0],
@@ -184,7 +183,7 @@ func scroll_efficiency() -> float:
 
 # Điểm tu vi thực nhận nếu dùng ngay bây giờ (đã trừ hiệu quả và không vượt mốc đột phá)
 func preview_pill_gain(item_id: String) -> int:
-	var value: int = ItemData.CATALOG.get(item_id, {}).get("value", 0)
+	var value: int = Db.item(item_id).value
 	var gain := roundi(value * pill_efficiency())
 	var nxt := next_realm_threshold()
 	if nxt >= 0:
@@ -194,7 +193,7 @@ func preview_pill_gain(item_id: String) -> int:
 
 # Trả về chuỗi rỗng nếu dùng được, ngược lại là lý do thất bại
 func use_pill(item_id: String) -> String:
-	if ItemData.CATALOG.get(item_id, {}).get("use", "") != "tu_vi":
+	if Db.item(item_id).use != ItemData.Use.TU_VI:
 		return "Vật phẩm này không dùng để tăng tu vi."
 	if GameState.item_count(item_id) <= 0:
 		return "Không còn vật phẩm này."
@@ -216,13 +215,13 @@ func mastery_cap() -> int:
 
 
 func preview_scroll_gain(item_id: String, tech_id: String) -> int:
-	var value: int = ItemData.CATALOG.get(item_id, {}).get("value", 0)
+	var value: int = Db.item(item_id).value
 	var gain := roundi(value * scroll_efficiency())
 	return mini(gain, maxi(0, mastery_cap() - masteries[tech_id]))
 
 
 func use_scroll(item_id: String, tech_id: String) -> String:
-	if ItemData.CATALOG.get(item_id, {}).get("use", "") != "mastery":
+	if Db.item(item_id).use != ItemData.Use.MASTERY:
 		return "Vật phẩm này không dùng để tăng độ thành thục."
 	if GameState.item_count(item_id) <= 0:
 		return "Không còn vật phẩm này."
@@ -254,7 +253,7 @@ func breakthrough_block_reason() -> String:
 	if item == "":
 		return "Chưa có vật phẩm đột phá cho cảnh giới này."
 	if GameState.item_count(item) <= 0:
-		return "Cần %s." % ItemData.CATALOG[item]["name"]
+		return "Cần %s." % Db.item(item).name
 	return ""
 
 

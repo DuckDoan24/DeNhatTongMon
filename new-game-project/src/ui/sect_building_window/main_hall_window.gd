@@ -6,9 +6,6 @@ const BUILDING_NAMES := {
 	"dien_vo": "Diễn Võ Trường", "de_tu": "Đệ Tử Viện",
 }
 
-# Thông tin vật phẩm (tạm, sau này lấy từ dữ liệu vật phẩm). short: chữ trên icon tạm.
-const ITEMS := ItemData.CATALOG
-
 var tabs: TabContainer
 var overview_box: VBoxContainer
 var building_box: VBoxContainer
@@ -150,14 +147,13 @@ func _fill_items() -> void:
 		var qty := int(GameState.inventory[id])
 		if qty <= 0:
 			continue
-		var info: Dictionary = ITEMS.get(id, {})
-		var item_name := str(info.get("name", id))
-		var icon := _make_square(52, str(info.get("short", item_name.left(2))), 18,
+		var item: ItemData = Db.item(id)
+		var item_name := item.name
+		var icon := _make_square(52, str(item.short), 18,
 			Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK)
 		var row := _info_row(item_name, "x%d" % qty, icon)
 		var tip := item_name
-		if info.has("desc"):
-			tip += "\n" + str(info["desc"])
+		tip += "\n" + str(item.desc)
 		row.tooltip_text = tip
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
 		item_box.add_child(row)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ctotwuhm6yef1"]
+
+[ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_04ywu"]
+
+[resource]
+script = ExtResource("1_04ywu")
+id = "dot_pha_dan"
+name = "Đột Phá Đan"
+short = "DP"
+price = 100
+use = 2
+desc = "Đột phá đệ tử lên tiểu cảnh giới tiếp theo."
+metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dhwqeodog2qng"]
+
+[ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_pj66j"]
+
+[resource]
+script = ExtResource("1_pj66j")
+id = "dai_tu_khi_dan"
+name = "Đại Tụ Khí Đan"
+short = "DTK"
+price = 160
+value = 500
+desc = "Tăng 500 điểm tu vi cho đệ tử được chọn. Giảm 5% hiệu quả sử dụng đan dược trong tháng."
+metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

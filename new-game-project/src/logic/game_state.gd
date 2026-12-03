@@ -60,7 +60,7 @@ var building_levels := {
 	"chieu_hien": 1, "bach_bao": 1, "tu_linh": 1, "dien_vo": 1, "de_tu": 1,
 }
 var sect_schools: Array[String] = []        #Fix: # trường phái tông môn (tạm, chưa có màn tạo tông môn)
-var owned_techniques: Array[String] = ["sword_01", "fire_01"]   #Fix: thành Null và thêm sau # technique id
+var owned_techniques: Array[String] = []
 var inventory := {"tu_khi_dan": 3, "dot_pha_dan": 1}      # {id vật phẩm: số lượng}, tạm để thử
 var training_slots := {}   # {id công trình: Array[{"disciple": DiscipleData hoặc null, "technique": String}]}
 var roster: Array[DiscipleData] = []        # đệ tử còn sống
@@ -424,7 +424,7 @@ func tutorial_pick_tech() -> String:
 # Bảo đảm Bách Bảo Điện có công pháp của hướng dẫn (kho ngẫu nhiên và làm mới mỗi tháng)
 func tutorial_force_shop() -> void:
 	var tid: String = str(tutorial.get("tech_id", ""))
-	if tid == "" or owned_techniques.has(tid) or _stock_has_technique(tid):
+	if tid == "" or owned_techniques.has(tid) or _stock_has_technique_id(tid):
 		return
 	while shop_stock.size() >= shop_limit():
 		shop_stock.pop_back()
@@ -451,7 +451,13 @@ func shop_price_coef() -> float:
 
 # Giá sau hệ số giá của cấp công trình
 func shop_price(entry: Dictionary) -> int:
-	var base: int = ItemData.describe(entry["kind"], entry["id"])["price"]
+	var base: int = 0
+	var kind: String = entry["kind"]
+	var id: String = entry["id"]
+	if kind == "technique":
+		base = Db.technique(id).base_price
+	elif kind == "item":
+		base = Db.item(id).price
 	return roundi(base * shop_price_coef())
 
 
@@ -469,20 +475,26 @@ func _fill_shop() -> void:
 
 func _random_shop_entry() -> Dictionary:
 	var pool: Array = []
-	var weights: Array = []
-	for id in ItemData.CATALOG:
+	if owned_techniques.is_empty() and not _stock_has_technique():
+		return {"kind": "technique", "id": Db.techniques.keys()[0]}
+	for id in Db.items.keys():
 		pool.append({"kind": "item", "id": id})
-		weights.append(ItemData.CATALOG[id]["weight"])
-	# Công pháp chưa sở hữu và chưa có trong cửa hàng cũng có thể xuất hiện
 	for tid in Db.techniques.keys():
-		if not owned_techniques.has(tid) and not _stock_has_technique(tid):
+		if not owned_techniques.has(tid) and not _stock_has_technique_id(tid):
 			pool.append({"kind": "technique", "id": tid})
-	return pool[ItemData.pick_index(weights)].duplicate()
+	return pool[randi() % pool.size()].duplicate()
 
 
-func _stock_has_technique(tid: String) -> bool:
+func _stock_has_technique_id(tid: String) -> bool:
 	for e in shop_stock:
 		if e["kind"] == "technique" and e["id"] == tid:
+			return true
+	return false
+
+
+func _stock_has_technique() -> bool:
+	for e in shop_stock:
+		if e["kind"] == "technique":
 			return true
 	return false
 

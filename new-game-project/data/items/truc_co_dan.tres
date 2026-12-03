@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://deij8o6de21db"]
+
+[ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_m8s7i"]
+
+[resource]
+script = ExtResource("1_m8s7i")
+id = "truc_co_dan"
+name = "Trúc Cơ Đan"
+short = "TC"
+price = 400
+use = 2
+desc = "Đột phá đệ tử ở Luyện Khí Hậu kỳ lên Trúc Cơ Sơ kỳ."
+metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

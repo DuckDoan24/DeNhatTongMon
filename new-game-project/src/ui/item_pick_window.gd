@@ -59,7 +59,7 @@ func _refresh() -> void:
 	if list_box == null or disciple == null:
 		return
 	var d := disciple
-	var wanted := "tu_vi" if mode == "pill" else "mastery"
+	var wanted := ItemData.Use.TU_VI if mode == "pill" else ItemData.Use.MASTERY
 	var eff := d.pill_efficiency() if mode == "pill" else d.scroll_efficiency()
 
 	# Dòng thông tin đệ tử và hiệu quả hiện tại
@@ -82,8 +82,8 @@ func _refresh() -> void:
 		c.queue_free()
 
 	var shown := 0
-	for id in ItemData.CATALOG:
-		if ItemData.CATALOG[id].get("use", "") != wanted:
+	for id in Db.items.keys():
+		if Db.item(id).use != wanted:
 			continue
 		var qty := GameState.item_count(id)
 		if qty <= 0:
@@ -99,7 +99,7 @@ func _refresh() -> void:
 
 func _make_row(item_id: String, qty: int) -> Control:
 	var d := disciple
-	var info := ItemData.describe("item", item_id)
+	var item := Db.item(item_id)
 
 	# Điểm nhận được và lý do không dùng được (nếu có)
 	var gain := 0
@@ -132,7 +132,7 @@ func _make_row(item_id: String, qty: int) -> Control:
 	hbox.add_theme_constant_override("separation", 12)
 	margin.add_child(hbox)
 
-	hbox.add_child(_make_square(60, info["short"], 18))
+	hbox.add_child(_make_square(60, item.short, 18))
 
 	var texts := VBoxContainer.new()
 	texts.custom_minimum_size = Vector2(220, 0)
@@ -140,7 +140,7 @@ func _make_row(item_id: String, qty: int) -> Control:
 	texts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	texts.add_theme_constant_override("separation", 2)
 	hbox.add_child(texts)
-	texts.add_child(_label(info["name"], 22, UiStyle.INK, true))
+	texts.add_child(_label(item.name, 22, UiStyle.INK, true))
 	if blocked != "":
 		texts.add_child(_label(blocked, 16, UiStyle.MIST, true))
 	else:
@@ -167,7 +167,7 @@ func _make_row(item_id: String, qty: int) -> Control:
 
 
 func _on_use_pressed(item_id: String, gain: int, unit_text: String) -> void:
-	var item_name: String = ItemData.describe("item", item_id)["name"]
+	var item_name: String = Db.item(item_id).name
 	var err := ""
 	if mode == "pill":
 		err = disciple.use_pill(item_id)

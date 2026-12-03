@@ -76,10 +76,24 @@ func _refresh() -> void:
 
 func _make_card(index: int, entry: Dictionary) -> Control:
 	var is_tech: bool = entry["kind"] == "technique"
-	var info := ItemData.describe(entry["kind"], entry["id"])
 	var price := GameState.shop_price(entry)
-	var base_price: int = info["price"]
-
+	var base_price: int
+	var short: String
+	var name: String
+	var desc: String
+	if is_tech:
+		var tech := Db.technique(entry["id"])
+		base_price = tech.base_price
+		short = tech.short_name
+		name = tech.display_name
+		desc = ""
+	else:
+		var item := Db.item(entry["id"])
+		base_price = item.price
+		short = item.short
+		name = item.name
+		desc = item.desc
+	
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.add_theme_stylebox_override("panel", UiStyle.info_box())
@@ -94,7 +108,7 @@ func _make_card(index: int, entry: Dictionary) -> Control:
 	margin.add_child(hbox)
 
 	# Icon (chữ tạm). Công pháp viền xanh, vật phẩm viền vàng.
-	hbox.add_child(_make_square(68, info["short"], 16, Color("#FBF4E4"),
+	hbox.add_child(_make_square(68, short, 16, Color("#FBF4E4"),
 		Color("#3E6D8E") if is_tech else UiStyle.GOLD, UiStyle.INK))
 
 	# Tên, mô tả, số đang có
@@ -104,8 +118,8 @@ func _make_card(index: int, entry: Dictionary) -> Control:
 	texts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	texts.add_theme_constant_override("separation", 4)
 	hbox.add_child(texts)
-	texts.add_child(_label(info["name"], 22, UiStyle.INK, true))
-	texts.add_child(_label(info["desc"], 15, UiStyle.INK, true))
+	texts.add_child(_label(name, 22, UiStyle.INK, true))
+	texts.add_child(_label(desc, 15, UiStyle.INK, true))
 	if is_tech:
 		texts.add_child(_label("Công pháp", 15, Color("#3E6D8E")))
 	else:
@@ -145,7 +159,7 @@ func _on_buy_pressed(index: int) -> void:
 	if index < 0 or index >= GameState.shop_stock.size():
 		return
 	var entry: Dictionary = GameState.shop_stock[index]
-	var item_name: String = ItemData.describe(entry["kind"], entry["id"])["name"]
+	var item_name: String = Db.item(entry["id"]).name
 	var err := GameState.buy_shop_entry(index)
 	message_label.text = err if err != "" else "Đã mua %s." % item_name
 

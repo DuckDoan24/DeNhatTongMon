@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://3hg8580ycf66"]
+
+[ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_gc3rh"]
+
+[resource]
+script = ExtResource("1_gc3rh")
+id = "tu_khi_dan"
+name = "Tụ Khí Đan"
+short = "TK"
+price = 50
+value = 150
+desc = "Tăng 150 điểm tu vi cho đệ tử được chọn. Giảm 5% hiệu quả sử dụng đan dược trong tháng."
+metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

@@ -4,12 +4,14 @@ var enemies := {}
 var skills := {}
 var techniques := {}
 var schools := {} 
+var items := {}
 
 func _ready() -> void:
 	enemies = _load_folder("res://data/enemies")
 	skills = _load_folder("res://data/skills")
 	techniques = _load_folder("res://data/techniques")
 	schools = _load_folder("res://data/schools")
+	items = _load_folder("res://data/items")
 
 
 func enemy(id: String) -> EnemyData:
@@ -26,6 +28,10 @@ func technique(id: String) -> TechniqueData:
 
 func school(id: String) -> SchoolData:
 	return schools.get(id)
+
+
+func item(id: String) -> ItemData:
+	return items.get(id)
 
 
 func _load_folder(path: String) -> Dictionary:

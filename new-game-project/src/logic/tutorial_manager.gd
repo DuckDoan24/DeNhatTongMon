@@ -40,6 +40,7 @@ var _skip_armed := false
 var _dragging := false
 var _drag_offset := Vector2.ZERO
 var _manual_pos := false
+var _dismissed := false             # người chơi đã bấm "Đã hiểu": ẩn hộp thoại của bước đang ở chế độ FREE
 var _time := 0.0
 
 var _layer: CanvasLayer
@@ -91,6 +92,7 @@ func _go_to(id: String) -> void:
 	_entered = false
 	_ctx.clear()
 	_manual_pos = false
+	_dismissed = false
 	_disarm_skip()
 
 
@@ -127,6 +129,7 @@ func _on_state_loaded() -> void:
 	_entered = false
 	_ctx.clear()
 	_manual_pos = false
+	_dismissed = false
 
 
 # ---------- Vòng lặp ----------
@@ -168,8 +171,12 @@ func _process(delta: float) -> void:
 		_dialog.visible = false
 		_update_blockers(s)
 		return
-	_dialog.visible = true
 	_lock = _compute_lock(s, on_last)
+	if _dismissed and _lock == Lock.FREE:
+		_dialog.visible = false          # đã đọc xong: nhường màn hình cho người chơi
+		_update_blockers(s)
+		return
+	_dialog.visible = true
 	_update_dialog(s, pages, on_last)
 	_update_blockers(s)
 
@@ -372,7 +379,7 @@ func _find_buy_button() -> Button:
 	if tid == "":
 		return null
 	var grid := sect.bach_bao_window.grid
-	var tech_name: String = ItemData.describe("technique", tid)["name"]
+	var tech_name: String = Db.technique(tid).display_name
 	var lbl := _find_label(grid, tech_name)
 	if lbl == null:
 		return null
@@ -406,8 +413,12 @@ func _update_dialog(s: Dictionary, pages: Array, on_last: bool) -> void:
 		_text_label.text = text
 		_dialog.reset_size()
 	var waiting := on_last and s.has("wait")
-	_next_button.visible = not waiting
-	_next_button.text = "Hoàn tất" if (on_last and bool(s.get("final", false))) else "Tiếp tục"
+	var can_dismiss := waiting and _lock == Lock.FREE    # bước chờ thao tác tự do: cho phép tắt hộp thoại
+	_next_button.visible = not waiting or can_dismiss
+	if can_dismiss:
+		_next_button.text = "Đã hiểu"
+	else:
+		_next_button.text = "Hoàn tất" if (on_last and bool(s.get("final", false))) else "Tiếp tục"
 	_hint_label.text = "Bấm vào ô được tô sáng để tiếp tục." if _lock == Lock.HOLE else ""
 	_hint_label.visible = _hint_label.text != ""
 	_place_dialog(s)
@@ -601,6 +612,8 @@ func _on_next_pressed() -> void:
 		return
 	if not s.has("wait"):
 		_complete_step(s)
+	elif _lock == Lock.FREE:
+		_dismissed = true
 
 
 func _on_skip_pressed() -> void:
