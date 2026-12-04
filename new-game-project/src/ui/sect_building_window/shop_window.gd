@@ -81,18 +81,21 @@ func _make_card(index: int, entry: Dictionary) -> Control:
 	var short: String
 	var name: String
 	var desc: String
+	var icon: Texture2D
 	if is_tech:
 		var tech := Db.technique(entry["id"])
 		base_price = tech.base_price
 		short = tech.short_name
 		name = tech.display_name
 		desc = ""
+		icon = tech.icon
 	else:
 		var item := Db.item(entry["id"])
 		base_price = item.price
 		short = item.short
 		name = item.name
 		desc = item.desc
+		icon = item.icon
 	
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -108,8 +111,8 @@ func _make_card(index: int, entry: Dictionary) -> Control:
 	margin.add_child(hbox)
 
 	# Icon (chữ tạm). Công pháp viền xanh, vật phẩm viền vàng.
-	hbox.add_child(_make_square(68, short, 16, Color("#FBF4E4"),
-		Color("#3E6D8E") if is_tech else UiStyle.GOLD, UiStyle.INK))
+	hbox.add_child(_make_square(68, icon, Color("#FBF4E4"),
+		Color("#3E6D8E") if is_tech else UiStyle.GOLD))
 
 	# Tên, mô tả, số đang có
 	var texts := VBoxContainer.new()
@@ -159,7 +162,11 @@ func _on_buy_pressed(index: int) -> void:
 	if index < 0 or index >= GameState.shop_stock.size():
 		return
 	var entry: Dictionary = GameState.shop_stock[index]
-	var item_name: String = Db.item(entry["id"]).name
+	var item_name: String = ""
+	if entry["kind"] == "technique":
+		item_name = Db.technique(entry["id"]).display_name
+	elif entry["kind"] == "item":
+		item_name = Db.item(entry["id"]).name
 	var err := GameState.buy_shop_entry(index)
 	message_label.text = err if err != "" else "Đã mua %s." % item_name
 
@@ -175,18 +182,18 @@ func _label(text: String, size: int, color: Color, wrap: bool = false) -> Label:
 	return l
 
 
-# Ô vuông có chữ ở giữa. Khi có asset, thay Label bằng TextureRect trong hàm này.
-func _make_square(box_size: int, text: String, font_size: int,
-		bg: Color, border: Color, font_color: Color) -> PanelContainer:
+func _make_square(box_size: int, tex: Texture2D, bg: Color, border: Color,
+		tint: Color = Color.WHITE) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(box_size, box_size)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.add_theme_stylebox_override("panel", UiStyle.flat(bg, border, 3, 6))
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", font_color)
-	p.add_child(l)
+	
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = tint
+	p.add_child(tr)
+	
 	return p

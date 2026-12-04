@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dmwui6hq6v6ey"]
 
+[ext_resource type="Texture2D" uid="uid://byr6s1slsrdqv" path="res://assets/skill_icons/fire_01/fire_01_05.png" id="1_255ya"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_n2120"]
 
 [resource]
@@ -8,6 +9,7 @@ id = "fire_01_05"
 display_name = "Thiên Hỏa Lâm Trần"
 description = "Thiêu đốt mọi ô trong vùng. Đơn
 vị bắt đầu lượt trên ô cháy nhận sát thương bằng 50% ATK"
+icon = ExtResource("1_255ya")
 energy_cost = 60
 shape = 7
 range_cells = 5

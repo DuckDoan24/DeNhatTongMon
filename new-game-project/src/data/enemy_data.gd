@@ -10,7 +10,7 @@ extends Resource
 @export var ai_profile: Unit.AIProfile = Unit.AIProfile.AGGRESSIVE
 @export var color := Color("#C0392B")
 @export var avatar: Texture2D
-
+@export var sprite: Texture2D
 
 # Thuộc tính đặt cho Unit khi spawn (khóa trùng tên biến của Unit)
 func to_unit_props() -> Dictionary:
@@ -23,4 +23,5 @@ func to_unit_props() -> Dictionary:
 		"ai_profile": ai_profile,
 		"color": color,
 		"avatar": avatar,
+		"sprite_texture": sprite,
 	}

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dnyodu3ne0n4u"]
 
+[ext_resource type="Texture2D" uid="uid://vow32wt1rh8l" path="res://assets/skill_icons/fire_01/fire_01_04.png" id="1_gtk2p"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_t45ln"]
 
 [resource]
@@ -9,6 +10,7 @@ display_name = "Viêm Long Quyển"
 description = "80% ATK, xuyên và thiêu đốt mọi
 mục tiêu trên đường với 10% ATK
 trong 5 lượt"
+icon = ExtResource("1_gtk2p")
 energy_cost = 45
 shape = 2
 range_cells = 5

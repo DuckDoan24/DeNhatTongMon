@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://deij8o6de21db"]
 
 [ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_m8s7i"]
+[ext_resource type="Texture2D" uid="uid://5n37pn46vlgk" path="res://assets/item_icons/truc_co_dan.png" id="1_y2u1g"]
 
 [resource]
 script = ExtResource("1_m8s7i")
@@ -10,4 +11,5 @@ short = "TC"
 price = 400
 use = 2
 desc = "Đột phá đệ tử ở Luyện Khí Hậu kỳ lên Trúc Cơ Sơ kỳ."
+icon = ExtResource("1_y2u1g")
 metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

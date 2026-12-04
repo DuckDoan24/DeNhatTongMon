@@ -149,16 +149,12 @@ func _build_card(d: DiscipleData) -> Control:
 	var av := PanelContainer.new()
 	av.custom_minimum_size = Vector2(112, 112)
 	av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	av.add_theme_stylebox_override("panel", UiStyle.flat(d.color, UiStyle.INK, 3, 8))
-	var initial := Label.new()
-	initial.text = d.display_name.left(1)
-	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	initial.add_theme_font_size_override("font_size", 56)
-	initial.add_theme_color_override("font_color", Color.WHITE)
-	initial.add_theme_color_override("font_outline_color", UiStyle.INK)
-	initial.add_theme_constant_override("outline_size", 6)
-	av.add_child(initial)
+	av.add_theme_stylebox_override("panel", UiStyle.flat(Color.TRANSPARENT, UiStyle.INK, 3, 8))
+	var avatar := TextureRect.new()
+	avatar.texture = d.school.avatar
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED   # phủ kín khung, cắt phần thừa
+	av.add_child(avatar)
 	hbox.add_child(av)
 
 	# Thông tin

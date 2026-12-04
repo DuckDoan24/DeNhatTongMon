@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://b3s843qg0nou1"]
 
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_s6t0j"]
+[ext_resource type="Texture2D" uid="uid://eok7qqj0wkxs" path="res://assets/skill_icons/sword_01/sword_01_01.png" id="1_u6cik"]
 
 [resource]
 script = ExtResource("1_s6t0j")
 id = "sword_01_01"
 display_name = "Phá Không Trảm"
 description = "100% ATK, đẩy lùi 2"
+icon = ExtResource("1_u6cik")
 energy_cost = 10
 shape = 0
 knockback = 2

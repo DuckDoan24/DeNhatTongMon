@@ -5,7 +5,10 @@ signal confirmed(party: Array, auto: bool)
 signal cancelled
 
 const SLOT_COUNT := 3
-const SLOT_SIZE := 110
+const SLOT_SIZE := 110        # ô vuông chứa avatar
+const INFO_WIDTH := 340       # khung thông tin bên phải ô avatar
+const ROW_HEIGHT := 56        # hàng đệ tử trong danh sách chọn
+const ROW_AVATAR := 44        # avatar thu nhỏ trong danh sách
 
 var color_ink := Color("#1E1E24")
 var color_paper := Color("#F1E6CF")
@@ -20,6 +23,11 @@ var active_slot := -1                    # ô đang mở danh sách (-1 là khô
 
 var subtitle_label: Label
 var slot_buttons: Array[Button] = []
+var slot_avatars: Array[TextureRect] = []
+var slot_infos: Array[PanelContainer] = []
+var slot_names: Array[Label] = []
+var slot_realms: Array[Label] = []
+var slot_stats: Array[Label] = []
 var hint_label: Label
 var list_scroll: ScrollContainer
 var list_box: VBoxContainer
@@ -101,18 +109,50 @@ func _build_ui() -> void:
 	body.add_theme_constant_override("separation", 24)
 	vbox.add_child(body)
 	
-	# 3 ô vuông xếp dọc ở cạnh trái
+	# 3 hàng xếp dọc ở cạnh trái: [ô vuông avatar] [khung thông tin 3 dòng]
 	var slots_col := VBoxContainer.new()
 	slots_col.add_theme_constant_override("separation", 14)
 	body.add_child(slots_col)
 	for i in SLOT_COUNT:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		slots_col.add_child(row)
+		
+		# Ô vuông: hiện avatar khi đã chọn, hiện dấu + khi trống
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
 		b.focus_mode = Control.FOCUS_NONE
 		b.clip_text = true
 		b.pressed.connect(_on_slot_pressed.bind(i))
-		slots_col.add_child(b)
+		row.add_child(b)
 		slot_buttons.append(b)
+		var av := _make_avatar_rect(48)
+		b.add_child(av)
+		av.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+		slot_avatars.append(av)
+		
+		# Khung thông tin: tên / cảnh giới - tư chất / chỉ số
+		var info := PanelContainer.new()
+		info.custom_minimum_size = Vector2(INFO_WIDTH, SLOT_SIZE)
+		info.mouse_filter = Control.MOUSE_FILTER_STOP      # cho phép bấm vào khung để mở danh sách
+		info.gui_input.connect(_on_info_input.bind(i))
+		row.add_child(info)
+		slot_infos.append(info)
+		
+		var info_margin := MarginContainer.new()
+		info_margin.add_theme_constant_override("margin_left", 14)
+		info_margin.add_theme_constant_override("margin_right", 10)
+		info_margin.add_theme_constant_override("margin_top", 6)
+		info_margin.add_theme_constant_override("margin_bottom", 6)
+		info.add_child(info_margin)
+		
+		var lines := VBoxContainer.new()
+		lines.alignment = BoxContainer.ALIGNMENT_CENTER
+		lines.add_theme_constant_override("separation", 4)
+		info_margin.add_child(lines)
+		slot_names.append(_add_info_line(lines, 24))
+		slot_realms.append(_add_info_line(lines, 17))
+		slot_stats.append(_add_info_line(lines, 14))
 	
 	# Khu vực bên phải: gợi ý + danh sách đệ tử
 	var right := VBoxContainer.new()
@@ -176,23 +216,46 @@ func _build_ui() -> void:
 # ---------- Cập nhật hiển thị ----------
 
 func _refresh() -> void:
-	for i in SLOT_COUNT:
-		var b := slot_buttons[i]
-		var d: DiscipleData = slots[i]
-		if d == null:
-			b.text = "+"
-			b.add_theme_font_size_override("font_size", 56)
-		else:
-			b.text = "%s\n%s" % [d.display_name, d.school.name]
-			b.add_theme_font_size_override("font_size", 15)
-		_style_slot(b, i == active_slot, d != null)
-	
+	_refresh_slots()
 	_rebuild_list()
 	
 	var chosen := _chosen_count()
 	count_label.text = "Đã chọn %d / %d" % [chosen, SLOT_COUNT]
 	confirm_button.disabled = chosen < _required_count()
-	
+	_refresh_auto_button()
+
+
+func _refresh_slots() -> void:
+	for i in SLOT_COUNT:
+		var b := slot_buttons[i]
+		var d: DiscipleData = slots[i]
+		var filled := d != null
+		
+		_set_avatar(slot_avatars[i], d)
+		slot_avatars[i].visible = filled
+		b.add_theme_font_size_override("font_size", 56)
+		b.text = "" if filled else "+"
+		
+		var name_color := color_ink if filled else color_mist
+		slot_names[i].add_theme_color_override("font_color", name_color)
+		slot_realms[i].add_theme_color_override("font_color", color_ink if filled else color_mist)
+		slot_stats[i].add_theme_color_override("font_color", color_ink)
+		if filled:
+			slot_names[i].text = d.display_name
+			slot_realms[i].text = _realm_text(d)
+			slot_stats[i].text = _stats_text(d)
+			slot_infos[i].tooltip_text = _stats_tooltip(d)
+		else:
+			slot_names[i].text = "Ô trống"
+			slot_realms[i].text = "Bấm để chọn đệ tử"
+			slot_stats[i].text = ""
+			slot_infos[i].tooltip_text = ""
+		
+		_style_slot(b, i == active_slot, filled)
+		_style_info(slot_infos[i], i == active_slot, filled)
+
+
+func _refresh_auto_button() -> void:
 	auto_button.visible = show_auto
 	auto_button.disabled = not can_auto
 	if not can_auto:
@@ -231,24 +294,104 @@ func _rebuild_list() -> void:
 	for d in roster:
 		var taken := _is_in_other_slot(d, active_slot)
 		var current: bool = d == slots[active_slot]
-		var b := Button.new()
-		b.text = _disciple_text(d)
-		if taken:
-			b.text += "      (đã chọn ở ô khác)"
-		elif current:
-			b.text += "      (đang chọn)"
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 68)
-		b.focus_mode = Control.FOCUS_NONE
-		b.disabled = taken
-		_style_row(b, current)
-		b.pressed.connect(_on_disciple_pressed.bind(d))
-		list_box.add_child(b)
+		list_box.add_child(_make_list_row(d, taken, current))
 
 
-func _disciple_text(d: DiscipleData) -> String:
-	return "%s  ·  %s  ·  %s\nMáu %d    Sức mạnh %d    Linh lực %d    Di chuyển %d    Tầm đánh %d" % [
-		d.display_name, d.school.name, d.quality,
+# Hàng thu nhỏ: [avatar] tên - cảnh giới            (ghi chú trạng thái)
+func _make_list_row(d: DiscipleData, taken: bool, current: bool) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = taken
+	b.tooltip_text = _stats_tooltip(d)
+	_style_row(b, current)
+	b.pressed.connect(_on_disciple_pressed.bind(d))
+	
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE      # để nút nhận chuột
+	h.add_theme_constant_override("separation", 10)
+	b.add_child(h)
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	
+	var av := _make_avatar_rect(22)
+	av.custom_minimum_size = Vector2(ROW_AVATAR, ROW_AVATAR)
+	av.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_set_avatar(av, d)
+	h.add_child(av)
+	
+	var text_color := color_mist if taken else color_ink
+	var l := Label.new()
+	l.text = "%s  ·  %s" % [d.display_name, d.realm_text()]
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", text_color)
+	h.add_child(l)
+	
+	if taken or current:
+		var note := Label.new()
+		note.text = "đã chọn ở ô khác" if taken else "đang chọn"
+		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		note.add_theme_font_size_override("font_size", 14)
+		note.add_theme_color_override("font_color", color_mist)
+		h.add_child(note)
+	return b
+
+
+# ---------- Avatar và văn bản thông tin ----------
+
+# TextureRect phủ kín khung; nếu đệ tử chưa có avatar thì hiện chữ cái đầu của tên
+func _make_avatar_rect(initial_size: int) -> TextureRect:
+	var av := TextureRect.new()
+	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	av.clip_contents = true
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.name = "Initial"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", initial_size)
+	l.add_theme_color_override("font_color", color_ink)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	av.add_child(l)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return av
+
+
+func _set_avatar(av: TextureRect, d: DiscipleData) -> void:
+	av.texture = d.school.avatar if d != null else null
+	var initial := av.get_node("Initial") as Label
+	initial.text = d.display_name.left(1) if d != null and d.school.avatar == null else ""
+
+
+func _add_info_line(parent: VBoxContainer, font_size: int) -> Label:
+	var l := Label.new()
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color_ink)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+# Hàng 2: cảnh giới - tư chất
+func _realm_text(d: DiscipleData) -> String:
+	return "%s - %s" % [d.realm_text(), d.quality]
+
+
+# Hàng 3: chỉ số cơ bản (viết tắt cho vừa khung, đầy đủ nằm trong tooltip)
+func _stats_text(d: DiscipleData) -> String:
+	return "Máu %d  ·  SM %d  ·  LL %d  ·  DC %d  ·  Tầm %d" % [
+		d.max_health, d.strength, d.max_energy, d.move_range, d.attack_range]
+
+
+func _stats_tooltip(d: DiscipleData) -> String:
+	return "%s  ·  %s\nMáu: %d\nSức mạnh: %d\nLinh lực: %d\nBước di chuyển: %d\nTầm đánh thường: %d" % [
+		d.display_name, d.school.name,
 		d.max_health, d.strength, d.max_energy, d.move_range, d.attack_range]
 
 
@@ -279,6 +422,12 @@ func _is_in_other_slot(d: DiscipleData, slot: int) -> bool:
 func _on_slot_pressed(i: int) -> void:
 	active_slot = -1 if active_slot == i else i     # bấm lại ô đang mở thì đóng danh sách
 	_refresh()
+
+
+func _on_info_input(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		_on_slot_pressed(i)
 
 
 func _on_disciple_pressed(d: DiscipleData) -> void:
@@ -322,6 +471,12 @@ func _style_slot(b: Button, active: bool, filled: bool) -> void:
 	b.add_theme_stylebox_override("pressed", _box(Color("#EBD98F"), color_gold, 5, 6))
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(state, color_ink)
+
+
+func _style_info(p: PanelContainer, active: bool, filled: bool) -> void:
+	var bg := Color("#FBF4E4") if filled else color_paper_dark
+	var border := color_gold if active else color_ink
+	p.add_theme_stylebox_override("panel", _box(bg, border, 5 if active else 3, 6))
 
 
 func _style_row(b: Button, current: bool) -> void:

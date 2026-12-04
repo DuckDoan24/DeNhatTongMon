@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cm4ddny0goixl"]
 
 [ext_resource type="Script" uid="uid://5c56e7sarsd1" path="res://src/data/enemy_data.gd" id="1_e7dob"]
+[ext_resource type="Texture2D" uid="uid://jth2w1qx5tm8" path="res://assets/enemy/enemy_icons/yeu_lang.png" id="1_o5rcd"]
+[ext_resource type="Texture2D" uid="uid://dhfmqu0savsvg" path="res://assets/enemy/enemy_sprites/yeu_lang.png" id="3_0qg4x"]
 
 [resource]
 script = ExtResource("1_e7dob")
@@ -8,4 +10,6 @@ id = "yeu_lang"
 display_name = "Yêu Lang"
 max_health = 40
 strength = 15
+avatar = ExtResource("1_o5rcd")
+sprite = ExtResource("3_0qg4x")
 metadata/_custom_type_script = "uid://5c56e7sarsd1"

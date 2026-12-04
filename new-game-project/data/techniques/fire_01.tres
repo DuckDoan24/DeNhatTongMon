@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="TechniqueData" format=3 uid="uid://ftp0x1jvloyj"]
 
+[ext_resource type="Texture2D" uid="uid://shdlosvls33q" path="res://assets/technique_icons/fire_01.png" id="1_3co2t"]
 [ext_resource type="Resource" uid="uid://ca7k316dixhbl" path="res://data/schools/fire.tres" id="1_bkyi6"]
 [ext_resource type="Script" uid="uid://ds64tv7l4ku1j" path="res://src/data/technique_data.gd" id="1_slc3r"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="2_gvcq3"]
@@ -15,4 +16,5 @@ id = "fire_01"
 display_name = "Xích Viêm Công"
 school = ExtResource("1_bkyi6")
 skills = Array[ExtResource("2_gvcq3")]([ExtResource("3_t3md7"), ExtResource("4_bkyi6"), ExtResource("5_3co2t"), ExtResource("6_xkn27"), ExtResource("7_tl7e6")])
+icon = ExtResource("1_3co2t")
 metadata/_custom_type_script = "uid://ds64tv7l4ku1j"

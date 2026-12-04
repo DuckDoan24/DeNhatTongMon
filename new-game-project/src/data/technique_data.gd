@@ -10,7 +10,7 @@ const MASTERY_THRESHOLDS := [0, 200, 500, 950, 1625]
 @export var school: SchoolData
 @export var skills: Array[SkillData] = []          # 5 kỹ năng, theo thứ tự cấp thành thục
 @export var base_price := 350
-
+@export var icon: Texture2D
 
 func level_index(points: int) -> int:
 	var idx := 0

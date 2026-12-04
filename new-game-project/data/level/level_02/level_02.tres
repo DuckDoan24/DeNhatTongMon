@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://24h4ufaf7ue4"]
 
 [ext_resource type="Script" uid="uid://deq11slee81qq" path="res://src/data/enemy_spawns_data.gd" id="1_8u2rr"]
+[ext_resource type="Texture2D" uid="uid://cs8df5j7u3g56" path="res://assets/backgrounds/dungeon_02_background.png" id="1_meoa0"]
 [ext_resource type="Resource" uid="uid://cep0wh3ky4f6y" path="res://data/level/level_02/level_02_enemy_01.tres" id="2_y0rxt"]
 [ext_resource type="Resource" uid="uid://b46ae22dbxcvr" path="res://data/level/level_02/level_02_enemy_02.tres" id="3_meoa0"]
 [ext_resource type="Resource" uid="uid://dk1qirpue8ug0" path="res://data/level/level_02/level_02_enemy_03.tres" id="4_efutc"]
@@ -12,4 +13,5 @@ id = "level_02"
 level_name = "Cửa Cốc"
 mode = "bi_canh"
 enemy_spawns = Array[ExtResource("1_8u2rr")]([ExtResource("2_y0rxt"), ExtResource("3_meoa0"), ExtResource("4_efutc")])
+background = ExtResource("1_meoa0")
 metadata/_custom_type_script = "uid://dbxv5nfra07r2"

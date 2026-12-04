@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://48i2u6vpxhyi"]
 
+[ext_resource type="Texture2D" uid="uid://dgr6gdjxnrhrk" path="res://assets/item_icons/quyen_thanh_thuc.png" id="1_27dqc"]
 [ext_resource type="Script" uid="uid://bqa0ncapyuqg2" path="res://src/data/item_data.gd" id="1_jpp4t"]
 
 [resource]
@@ -11,4 +12,5 @@ price = 60
 use = 1
 value = 120
 desc = "Tăng 120 điểm thành thục cho đệ tử với công pháp được chọn. Giảm 5% hiệu quả sử dụng quyển trục trong tháng."
+icon = ExtResource("1_27dqc")
 metadata/_custom_type_script = "uid://bqa0ncapyuqg2"

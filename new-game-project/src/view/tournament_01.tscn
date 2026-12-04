@@ -21,7 +21,6 @@ sources/0 = SubResource("TileSetAtlasSource_etnnc")
 [node name="Level" type="Node2D" unique_id=1976874184]
 script = ExtResource("2_gbmor")
 unit_scene = ExtResource("2_h1p3p")
-deploy_zone_width = null
 level_data = ExtResource("3_dv8hk")
 
 [node name="HexMap" type="TileMapLayer" parent="." unique_id=1231389441]

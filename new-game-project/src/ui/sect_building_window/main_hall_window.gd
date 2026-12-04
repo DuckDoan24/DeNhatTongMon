@@ -149,8 +149,8 @@ func _fill_items() -> void:
 			continue
 		var item: ItemData = Db.item(id)
 		var item_name := item.name
-		var icon := _make_square(52, str(item.short), 18,
-			Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK)
+		var icon := _make_square(52, item.icon,
+			Color("#FBF4E4"), UiStyle.GOLD)
 		var row := _info_row(item_name, "x%d" % qty, icon)
 		var tip := item_name
 		tip += "\n" + str(item.desc)
@@ -197,8 +197,8 @@ func _show_tech_detail() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	tech_detail.add_child(head)
-	var icon := _make_square(80, Db.technique(tid).short_name, 16,
-		Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK)
+	var icon := _make_square(80, Db.technique(tid).icon,
+		Color("#FBF4E4"), UiStyle.GOLD)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	head.add_child(icon)
 	var names := VBoxContainer.new()
@@ -232,8 +232,8 @@ func _make_skill_card(i: int, skill: SkillData) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	vbox.add_child(head)
-	head.add_child(_make_square(48, _initials(skill_name), 16,
-		Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK))
+	head.add_child(_make_square(48, skill.icon,
+		Color("#FBF4E4"), UiStyle.GOLD))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -314,34 +314,23 @@ func _info_row(key: String, value: String, icon: Control = null) -> HBoxContaine
 	return row
 
 
-# Ô vuông có chữ ở giữa. Khi có asset, thay Label bằng TextureRect trong hàm này.
-func _make_square(box_size: int, text: String, font_size: int,
-		bg: Color, border: Color, font_color: Color) -> PanelContainer:
+func _make_square(box_size: int, tex: Texture2D, bg: Color, border: Color,
+		tint: Color = Color.WHITE) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(box_size, box_size)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	p.add_theme_stylebox_override("panel", UiStyle.flat(bg, border, 3, 6))
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", font_color)
-	p.add_child(l)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = tint
+	p.add_child(tr)
 	return p
 
 
-# Chữ cái đầu mỗi từ: "Phá Không Trảm" -> "PKT" (tạm thay icon)
-func _initials(text: String) -> String:
-	var out := ""
-	for w in text.split(" ", false):
-		out += w.left(1).to_upper()
-	return out
-
-
 # ---------- Kiểu hiển thị ----------
-
 func _style_tabs(t: TabContainer) -> void:
 	t.add_theme_font_size_override("font_size", 20)
 	t.add_theme_stylebox_override("panel", UiStyle.flat(Color("#FBF4E4"), UiStyle.INK, 3, 6))

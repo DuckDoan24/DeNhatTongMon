@@ -55,5 +55,6 @@ func to_unit_props() -> Dictionary:
 		"ai_profile": ai_profile,
 		"skills": skills,
 		"color": color,
-		"avatar": avatar,
+		"avatar": school.avatar,
+		"sprite_texture": school.sprite,
 	}

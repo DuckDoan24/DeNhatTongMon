@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://ckvrwbgo0k0br"]
 
+[ext_resource type="Texture2D" uid="uid://bbxq7kxwjgn4n" path="res://assets/skill_icons/sword_01/sword_01_05.png" id="1_55s45"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_djbm7"]
 
 [resource]
@@ -8,6 +9,7 @@ id = "sword_01_05"
 display_name = "Vạn Kiếm Quy Tông"
 description = "Sáu đòn liên tiếp, mỗi đòn 100%
 ATK"
+icon = ExtResource("1_55s45")
 energy_cost = 50
 shape = 0
 hits = 6

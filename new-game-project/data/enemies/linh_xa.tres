@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ckm6234wka1cg"]
 
 [ext_resource type="Script" uid="uid://5c56e7sarsd1" path="res://src/data/enemy_data.gd" id="1_64u7e"]
+[ext_resource type="Texture2D" uid="uid://bn8f4rw8lcojv" path="res://assets/enemy/enemy_icons/linh_xa.png" id="1_8442n"]
+[ext_resource type="Texture2D" uid="uid://7pjt46j04lpc" path="res://assets/enemy/enemy_sprites/linh_xa.png" id="3_g1eey"]
 
 [resource]
 script = ExtResource("1_64u7e")
@@ -11,4 +13,6 @@ strength = 20
 move_range = 3
 attack_range = 3
 ai_profile = 2
+avatar = ExtResource("1_8442n")
+sprite = ExtResource("3_g1eey")
 metadata/_custom_type_script = "uid://5c56e7sarsd1"

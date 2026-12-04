@@ -32,6 +32,8 @@ func _build_content(parent: VBoxContainer) -> void:
 	list.custom_minimum_size = Vector2(440, 0)
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.add_theme_font_size_override("font_size", 18)
+	list.fixed_icon_size = Vector2i(48, 48)
+	list.icon_mode = ItemList.ICON_MODE_LEFT
 	list.item_selected.connect(_on_item_selected)
 	body.add_child(list)
 	
@@ -75,7 +77,7 @@ func _refresh() -> void:
 		var line := "%s   ·   %s   ·   %s" % [d.display_name, d.school.name, d.realm_text()]
 		if d.injury:
 			line += "   (trọng thương)" 
-		list.add_item(line)
+		list.add_item(line, d.school.avatar)
 		shown.append(d)
 
 	if keep != null and shown.has(keep):
@@ -114,17 +116,14 @@ func _show_detail() -> void:
 
 	var av := PanelContainer.new()
 	av.custom_minimum_size = Vector2(96, 96)
-	av.size_flags_vertical = Control.SIZE_SHRINK_BEGIN       # không bị kéo cao
-	av.add_theme_stylebox_override("panel", UiStyle.flat(d.color, UiStyle.INK, 3, 8))
-	var initial := Label.new()
-	initial.text = d.display_name.left(1)
-	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	initial.add_theme_font_size_override("font_size", 48)
-	initial.add_theme_color_override("font_color", Color.WHITE)
-	initial.add_theme_color_override("font_outline_color", UiStyle.INK)
-	initial.add_theme_constant_override("outline_size", 6)
-	av.add_child(initial)
+	av.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	av.clip_contents = true                                   # cắt phần ảnh tràn khung
+	av.add_theme_stylebox_override("panel", UiStyle.flat(UiStyle.PAPER_DARK, UiStyle.INK, 3, 8))
+	var avatar := TextureRect.new()
+	avatar.texture = d.school.avatar
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED   # phủ kín khung, cắt phần thừa
+	av.add_child(avatar)
 	head.add_child(av)
 
 	var names := VBoxContainer.new()
@@ -262,8 +261,8 @@ func _make_technique_row(d: DiscipleData, tid: String, points: int) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 
-	var tech_box := _make_square(TECH_BOX, Db.technique(tid).short_name, 14,
-		Color("#FBF4E4"), UiStyle.GOLD, UiStyle.INK)
+	var tech_box := _make_square(TECH_BOX, Db.technique(tid).icon, 
+		Color("#FBF4E4"), UiStyle.GOLD)
 	tech_box.size_flags_vertical = Control.SIZE_SHRINK_END      # đặt thấp hơn hàng kỹ năng, như hình
 	tech_box.tooltip_text = "%s\n%s\n%s (%d điểm thành thục)" % [
 		Db.technique(tid).display_name, Db.technique(tid).school,
@@ -314,10 +313,9 @@ func _make_skill_box(skill: SkillData, i: int, d: DiscipleData, level: int) -> C
 	var unlocked := realm_ok and level_ok
 	var skill_name := skill.display_name
 
-	var box := _make_square(SKILL_BOX, _initials(skill_name), 16,
+	var box := _make_square(SKILL_BOX, skill.icon,
 		Color("#FBF4E4") if unlocked else UiStyle.PAPER_DARK,
-		d.color if unlocked else UiStyle.MIST,
-		UiStyle.INK if unlocked else UiStyle.MIST)
+		d.color if unlocked else UiStyle.MIST)
 
 	var tip := skill_name
 	if skill.energy_cost:
@@ -363,19 +361,18 @@ func _make_mastery_bar(tid: String, points: int) -> ProgressBar:
 
 
 # Ô vuông có chữ ở giữa. Khi có asset, thay Label bằng TextureRect trong hàm này.
-func _make_square(box_size: int, text: String, font_size: int,
-		bg: Color, border: Color, font_color: Color) -> PanelContainer:
+func _make_square(box_size: int, tex: Texture2D, bg: Color, border: Color,
+		tint: Color = Color.WHITE) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(box_size, box_size)
 	p.mouse_filter = Control.MOUSE_FILTER_STOP         # để hiện tooltip
 	p.add_theme_stylebox_override("panel", UiStyle.flat(bg, border, 3, 6))
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", font_color)
-	p.add_child(l)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = tint
+	p.add_child(tr)
 	return p
 
 

@@ -263,7 +263,7 @@ func _refresh_stats() -> void:
 		return
 	avatar_tex.texture = unit.avatar
 	avatar_label.text = "" if unit.avatar else unit.display_name.left(1)
-	avatar_panel.add_theme_stylebox_override("panel", _box(unit.color, color_ink, 3))
+	avatar_panel.add_theme_stylebox_override("panel", _box(Color.TRANSPARENT, color_ink, 3))
 	_set_bar(hp_bar, unit.health, unit.max_health,
 		"Máu  %d / %d" % [unit.health, unit.max_health])
 	_set_bar(en_bar, unit.energy, unit.max_energy,
@@ -284,21 +284,35 @@ func _refresh_slots() -> void:
 		var idx := page * SLOTS_PER_PAGE + i
 		if idx >= actions.size():                     # ô trống
 			b.text = ""
+			b.icon = null
 			b.tooltip_text = ""
 			b.disabled = true
 			_style_slot(b, "empty")
 			continue
 		var id := actions[idx]
-		var def: Dictionary = {}
+		var display_name: String = ""
+		var description: String = ""
 		if base_action_defs.get(id) != null:
-			def = base_action_defs[id]
+			match id:
+				"move":
+					b.icon = preload("res://assets/basic_icons/move.png")
+				"basic_attack":
+					b.icon = preload("res://assets/basic_icons/attack.png")
+				"energize":
+					b.icon = preload("res://assets/basic_icons/energize.png")
+				"wait":
+					b.icon = preload("res://assets/basic_icons/wait.png")
+			var s: Dictionary = base_action_defs.get(id)
+			display_name = s["display_name"]
+			description = s["description"]
 		else:
-			def = inst_to_dict(Db.skill(id))
-		if def.get("label") != null: #Fix: đồng nhất String "label" và "id"
-			b.text = def["label"]
-		else: 
-			b.text = def["id"]
-		b.tooltip_text = "%s [%d]\n%s" % [def["display_name"], (i + 1) % 10, def["description"]]
+			var s: SkillData = Db.skill(id)
+			b.icon = s.icon
+			display_name = s.display_name
+			description = s.description
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.expand_icon = true
+		b.tooltip_text = "%s [%d]\n%s" % [display_name, (i + 1) % 10, description]
 		if not _is_action_enabled(id):
 			b.disabled = true
 			_style_slot(b, "disabled")

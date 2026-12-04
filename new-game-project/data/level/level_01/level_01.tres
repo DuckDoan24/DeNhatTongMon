@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://b0ts41jryrcge"]
 
 [ext_resource type="Script" uid="uid://deq11slee81qq" path="res://src/data/enemy_spawns_data.gd" id="1_m6aim"]
+[ext_resource type="Texture2D" uid="uid://cj57a5it3b8c5" path="res://assets/backgrounds/dungeon_01_background.png" id="1_md4oi"]
 [ext_resource type="Resource" uid="uid://bahskiryerigm" path="res://data/level/level_01/level_01_enemy_01.tres" id="2_vbiwt"]
 [ext_resource type="Script" uid="uid://dbxv5nfra07r2" path="res://src/data/level_data.gd" id="2_wo45r"]
 [ext_resource type="Resource" uid="uid://vsucw25f3trn" path="res://data/level/level_01/level_01_enemy_02.tres" id="3_md4oi"]
@@ -13,4 +14,5 @@ id = "level_01"
 level_name = "Rừng Mê"
 mode = "bi_canh"
 enemy_spawns = Array[ExtResource("1_m6aim")]([ExtResource("2_vbiwt"), ExtResource("3_md4oi"), ExtResource("4_ql2lc"), ExtResource("5_aeb77")])
+background = ExtResource("1_md4oi")
 metadata/_custom_type_script = "uid://dbxv5nfra07r2"

@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="SchoolData" format=3 uid="uid://d4kp77udltpgl"]
 
 [ext_resource type="Script" uid="uid://vcbkw6q04gis" path="res://src/data/school_data.gd" id="1_0kibb"]
+[ext_resource type="Texture2D" uid="uid://bd3rwqja6qvau" path="res://assets/disciple/disciple_icons/sword_icon.png" id="1_coqxl"]
+[ext_resource type="Texture2D" uid="uid://duc3cubddkno4" path="res://assets/disciple/disciple_sprites/sword.png" id="3_2vvy2"]
 
 [resource]
 script = ExtResource("1_0kibb")
@@ -12,4 +14,6 @@ atk_mul = 1.0
 atk_range = 1
 move_range = 5
 color = Color(0.24313726, 0.42745098, 0.5568628, 1)
+sprite = ExtResource("3_2vvy2")
+avatar = ExtResource("1_coqxl")
 metadata/_custom_type_script = "uid://vcbkw6q04gis"

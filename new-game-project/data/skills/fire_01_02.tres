@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://b50bibvfbrl4m"]
 
+[ext_resource type="Texture2D" uid="uid://djwj0t8cwgfj7" path="res://assets/skill_icons/fire_01/fire_01_02.png" id="1_encmh"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_g21gy"]
 
 [resource]
@@ -9,6 +10,7 @@ display_name = "Hỏa Tường"
 description = "Tạo 3 ô lửa liền kề, tồn tại 2 lượt;
 gây sát thương 50% ATK cho kẻ
 địch đi qua"
+icon = ExtResource("1_encmh")
 energy_cost = 20
 shape = 4
 range_cells = 3

@@ -15,6 +15,7 @@ var ground_effects: GroundEffectLayer
 
 func _ready() -> void:
 	# Lớp tô sáng nằm ngay sau HexMap nên đơn vị vẽ đè lên trên
+	Backdrop.set_background(level_data.background)
 	overlay = RangeOverlay.new()
 	overlay.board = board
 	add_child(overlay)

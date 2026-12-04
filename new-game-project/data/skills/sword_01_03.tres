@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://c8rhk28vytehp"]
 
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_aajw0"]
+[ext_resource type="Texture2D" uid="uid://c52gbg6oqc4r7" path="res://assets/skill_icons/sword_01/sword_01_03.png" id="1_bs0ud"]
 
 [resource]
 script = ExtResource("1_aajw0")
@@ -10,6 +11,7 @@ description = "Hai đòn liên tiếp, mỗi đòn 60%
 ATK; đòn hai đẩy lùi 1
 
 "
+icon = ExtResource("1_bs0ud")
 energy_cost = 20
 shape = 0
 damage_ratio = 0.6

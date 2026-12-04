@@ -21,6 +21,12 @@ const ENERGIZE_RATIO := 0.25
 @export var avatar: Texture2D           
 @export var max_energy := 50
 
+var sprite_texture: Texture2D
+var sprite_height := 96.0       
+var sprite: Sprite2D
+var _half_h := 25.0
+var foot_offset := Vector2(0, 20)
+
 var data: DiscipleData = null
 
 var skills: Array[String] = [] # Id các skill unit sở hữu
@@ -56,22 +62,50 @@ var _move_tween: Tween
 func _ready() -> void:
 	health = max_health
 	energy = max_energy
+	_setup_sprite()
+
+
+func _setup_sprite() -> void:
+	if sprite_texture == null:
+		return
+	sprite = Sprite2D.new()
+	sprite.texture = sprite_texture
+	var s := sprite_height / sprite_texture.get_height()
+	sprite.scale = Vector2(s, s)
+	sprite.offset = Vector2(0, -sprite_texture.get_height() / 2.0)  # đáy ảnh = gốc của sprite
+	sprite.position = foot_offset                                   # đặt chân lên ô
+	add_child(sprite)
+	if team == Team.ENEMY:
+		sprite.material = preload("res://assets/shaders/enemy_outline.tres")
+		sprite.flip_h = true
+
+
+func _top() -> float:
+	return sprite_height - foot_offset.y if sprite else float(radius)
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, color)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color("#1E1E24"), 3.0)
-	if selected:
-		draw_arc(Vector2.ZERO, radius + 6, 0.0, TAU, 32, Color("#C9A227"), 3.0)
+	if sprite == null:
+		draw_circle(Vector2.ZERO, radius, color)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color("#1E1E24"), 3.0)
+		if selected:
+			draw_arc(Vector2.ZERO, radius + 6, 0.0, TAU, 32, Color("#C9A227"), 3.0)
+	else:
+		draw_set_transform(foot_offset, 0.0, Vector2(1.0, 0.35))
+		draw_circle(Vector2.ZERO, 30.0, Color(0, 0, 0, 0.25))
+		if selected:
+			draw_arc(Vector2.ZERO, 36.0, 0.0, TAU, 32, Color("#C9A227"), 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if burn_turns > 0:
-		draw_circle(Vector2(radius * 0.75, -radius * 0.75), 7.0, Color("#E0782B"))
+		var t := _top()
+		draw_circle(Vector2(t * 0.35, -t * 0.7), 7.0, Color("#E0782B"))
 	_draw_health_bar()
 
 
 func _draw_health_bar() -> void:
 	var w := 50.0
 	var h := 6.0
-	var pos := Vector2(-w / 2.0, -radius - 16.0)
+	var pos := Vector2(-w / 2.0, -_top() - 16.0)
 	draw_rect(Rect2(pos, Vector2(w, h)), Color("#1E1E24"))
 	var ratio := float(health) / float(max_health)
 	var fill := Color("#2F8F7B").lerp(Color("#C0392B"), 1.0 - ratio)
@@ -89,6 +123,11 @@ func new_round_reset():
 
 
 # ---------- Di chuyển ----------
+func face_towards(world_pos: Vector2) -> void:
+	if sprite and absf(world_pos.x - global_position.x) > 1.0:
+		sprite.flip_h = world_pos.x < global_position.x
+
+
 # Đặt đơn vị vào một ô (tức thì)
 func place(board: HexMap, new_cell: Vector2i) -> void:
 	cell = new_cell
@@ -118,6 +157,8 @@ func move_along(board: HexMap, path: Array[Vector2i], step_time := 0.12) -> void
 		_move_tween.kill()
 	_move_tween = create_tween()
 	for c in path:
+		var wp := board.cell_to_world(c)
+		_move_tween.tween_callback(face_towards.bind(wp))
 		_move_tween.tween_property(self, "global_position", board.cell_to_world(c), step_time)
 	cell = path[-1]
 	await _move_tween.finished
@@ -255,7 +296,7 @@ func _spawn_death_burst() -> void:
 	p.color = color
 	p.z_index = 5
 	get_parent().add_child(p)
-	p.global_position = global_position
+	p.global_position = global_position + Vector2(0, -_top() * 0.5)
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
@@ -271,7 +312,7 @@ func show_floating_text(text: String, text_color: Color) -> void:
 	label.add_theme_constant_override("outline_size", 4)
 	label.z_index = 10
 	get_parent().add_child(label)
-	label.global_position = global_position + Vector2(-16, -radius - 36)
+	label.global_position = global_position + Vector2(-16, -_top() - 36)
 	var t := label.create_tween().set_parallel(true)
 	t.tween_property(label, "global_position:y", label.global_position.y - 40.0, 0.7)
 	t.tween_property(label, "modulate:a", 0.0, 0.7)

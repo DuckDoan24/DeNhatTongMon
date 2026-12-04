@@ -43,11 +43,8 @@ var school: SchoolData
 @export var move_range := 5
 @export var attack_range := 1
 @export var color := Color("#3E6D8E")
-@export var avatar: Texture2D
 
 
-#Fix:
-# --- Trạng thái lâu dài (sống qua nhiều trận, sau này đưa vào file lưu) ---
 var id := 0
 var alive := true
 var realm_index := 0          # 0..5 (Luyện Khí Sơ kỳ ... Trúc Cơ Hậu kỳ)
@@ -279,8 +276,9 @@ func to_unit_props() -> Dictionary:
 		"move_range": move_range,
 		"attack_range": attack_range,
 		"color": color,
-		"avatar": avatar,
+		"avatar": school.avatar,
 		"skills": skills,
+		"sprite_texture": school.sprite,
 		"data": self,         # Unit giữ tham chiếu tới chính đệ tử này
 	}
 

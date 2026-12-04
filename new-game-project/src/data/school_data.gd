@@ -9,3 +9,5 @@ extends Resource
 @export var atk_range: int
 @export var move_range: int
 @export var color: Color
+@export var sprite: Texture2D
+@export var avatar: Texture2D

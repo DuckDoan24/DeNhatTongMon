@@ -12,21 +12,21 @@ const MARGIN := 20.0
 var buildings := [
 	{"id": "tong_chu", "name": "Tông Chủ Đại Điện", "pos": Vector2(0.511, 0.158),
 		"desc": "Xem thông tin chung của tông môn, vật phẩm và công pháp đang sở hữu."},
-	{"id": "linh_vi", "name": "Linh Vị Đường", "pos": Vector2(0.289, 0.280),
+	{"id": "linh_vi", "name": "Linh Vị Đường", "pos": Vector2(0.289, 0.240),
 		"desc": "Nơi tưởng niệm các đệ tử đã hy sinh."},
-	{"id": "de_tu", "name": "Đệ Tử Viện", "pos": Vector2(0.734, 0.280),
+	{"id": "de_tu", "name": "Đệ Tử Viện", "pos": Vector2(0.734, 0.240),
 		"desc": "Danh sách đệ tử và thông tin chi tiết từng người."},
-	{"id": "tu_linh", "name": "Tụ Linh Trận", "pos": Vector2(0.253, 0.462),
+	{"id": "tu_linh", "name": "Tụ Linh Trận", "pos": Vector2(0.289, 0.420),
 		"desc": "Cho đệ tử vào tu luyện để tăng Tu vi."},
-	{"id": "dien_vo", "name": "Diễn Võ Trường", "pos": Vector2(0.770, 0.462),
+	{"id": "dien_vo", "name": "Diễn Võ Trường", "pos": Vector2(0.734, 0.420),
 		"desc": "Cho đệ tử tập luyện công pháp để tăng độ thành thục."},
-	{"id": "bach_bao", "name": "Bách Bảo Điện", "pos": Vector2(0.217, 0.645),
+	{"id": "bach_bao", "name": "Bách Bảo Điện", "pos": Vector2(0.289, 0.600),
 		"desc": "Mua đan dược, quyển thành thục và công pháp bằng Linh thạch."},
-	{"id": "chieu_hien", "name": "Chiêu Hiền Đường", "pos": Vector2(0.806, 0.645),
+	{"id": "chieu_hien", "name": "Chiêu Hiền Đường", "pos": Vector2(0.734, 0.600),
 		"desc": "Chiêu mộ đệ tử mới."},
-	{"id": "bi_canh", "name": "Bí Cảnh", "pos": Vector2(0.108, 0.839),
+	{"id": "bi_canh", "name": "Bí Cảnh", "pos": Vector2(0.108, 0.800),
 		"desc": "Vào bí cảnh tu luyện để kiếm linh thạch. Luôn mở."},
-	{"id": "dai_hoi", "name": "Đại Hội Võ Lâm", "pos": Vector2(0.920, 0.839),
+	{"id": "dai_hoi", "name": "Đại Hội Võ Lâm", "pos": Vector2(0.920, 0.800),
 		"desc": "Tham gia đại hội võ lâm. Mở mỗi 18 tháng."},
 ]
 
@@ -75,6 +75,7 @@ func _hide_windows() -> void:
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
 func open_screen() -> void:
+	Backdrop.set_background(preload("res://assets/backgrounds/sect_background.png"))
 	_hide_windows()
 	_refresh_info()
 	_refresh_lock()
@@ -93,8 +94,7 @@ func open_save_window() -> void:
 # ---------- Dựng giao diện ----------
 
 func _build_ui() -> void:
-	var board := ColorRect.new()
-	board.color = UiStyle.PAPER
+	var board := Control.new()
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 

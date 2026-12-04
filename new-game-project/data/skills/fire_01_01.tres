@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bvlonhp2kv3t5"]
 
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_dmbqo"]
+[ext_resource type="Texture2D" uid="uid://0v256g82sq88" path="res://assets/skill_icons/fire_01/fire_01_01.png" id="1_rqtm1"]
 
 [resource]
 script = ExtResource("1_dmbqo")
@@ -8,6 +9,7 @@ id = "fire_01_01"
 display_name = "Hỏa Cầu Thuật"
 description = "80% ATK, gây thiêu đốt với sát
 thương 10% ATK trong 3 lượt"
+icon = ExtResource("1_rqtm1")
 energy_cost = 10
 shape = 3
 range_cells = 4

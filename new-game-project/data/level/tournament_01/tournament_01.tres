@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://cyux3s76ricxd"]
 
+[ext_resource type="Texture2D" uid="uid://pixqc6l0v641" path="res://assets/backgrounds/tournament_background.png" id="1_5cajd"]
 [ext_resource type="Script" uid="uid://deq11slee81qq" path="res://src/data/enemy_spawns_data.gd" id="1_s2866"]
 [ext_resource type="Resource" uid="uid://qv8j8dnj0yme" path="res://data/level/tournament_01/tournament_01_enemy_01.tres" id="2_2ivu3"]
 [ext_resource type="Resource" uid="uid://b4t0qpw4m4r0d" path="res://data/level/tournament_01/tournament_01_enemy_02.tres" id="3_hcvfh"]
@@ -12,4 +13,5 @@ id = "tournament_01"
 level_name = "Tứ Kết"
 mode = "dai_hoi"
 enemy_spawns = Array[ExtResource("1_s2866")]([ExtResource("2_2ivu3"), ExtResource("3_hcvfh"), ExtResource("4_5cajd")])
+background = ExtResource("1_5cajd")
 metadata/_custom_type_script = "uid://dbxv5nfra07r2"
