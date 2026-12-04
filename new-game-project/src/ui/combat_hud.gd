@@ -85,7 +85,7 @@ func _build_actions(u: Unit) -> Array[String]:
 
 @warning_ignore("unused_parameter")
 func _is_action_enabled(id: String) -> bool:
-	if unit == null or unit.is_dead or unit.busy or unit.is_taken_turn:
+	if unit == null or unit.is_dead or unit.busy or unit.is_taken_turn or unit.team == Unit.Team.ENEMY:
 		return false
 	if base_action_defs.get(id) == null:
 		return unit.energy >= Db.skill(id).energy_cost

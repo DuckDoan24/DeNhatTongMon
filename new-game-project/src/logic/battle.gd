@@ -340,11 +340,24 @@ func _run_unit_ai(session: int) -> void:
 			level.on_unit_moved(unit, path)
 			if session != _session:
 				return
+	var action: EnemyAI.Action = decision["action"]
 	var target: Unit = decision["target"]
-	if target != null and not target.is_dead and in_attack_range(unit, target):
-		await unit.attack(target)
-		if session != _session:
-				return
+	var skill: SkillData = decision["skill"]
+	var action_target_cell = decision["target_cell"]
+	if target != null and not target.is_dead:
+		match action:
+			EnemyAI.Action.NONE:
+				pass
+			EnemyAI.Action.ATTACK:
+				if in_attack_range(unit, target):
+					await unit.attack(target)
+			EnemyAI.Action.SKILL:
+				if action_target_cell != null:
+					await runner.execute(skill, unit, action_target_cell)
+			EnemyAI.Action.CHARGE:
+				await unit.energize()
+	if session != _session:
+		return
 	turn_manager.end_turn(unit)
 	await get_tree().create_timer(0.25).timeout   # nghỉ ngắn giữa các đơn vị
 
@@ -409,7 +422,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	
 	# Chưa chọn ai: chỉ chọn được đơn vị của người chơi
 	if unit_selected == null:
-		if clicked and clicked.team == turn_manager.current_turn and not clicked.is_taken_turn:
+		if clicked:
 			select(clicked)
 		return
 	
@@ -423,10 +436,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	
 	if clicked:
-		if clicked.team == turn_manager.current_turn and not clicked.is_taken_turn:
-			select(clicked)                        # đổi sang đơn vị khác của mình
-		elif mode == Mode.ATTACK:
+		if mode == Mode.ATTACK:
 			_try_attack(unit_selected, clicked)     # bấm vào kẻ địch: tấn công
+		elif mode == Mode.NONE:
+			select(clicked)
 		return
 	
 	# Ô trống: di chuyển

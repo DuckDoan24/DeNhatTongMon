@@ -152,30 +152,35 @@ func is_valid_target(skill: SkillData, caster: Unit, cell: Vector2i) -> bool:
 
 # Các ô sẽ bị ảnh hưởng nếu bấm vào `cell` (dùng cho xem trước và cho chính việc thực thi)
 func affected_cells(skill: SkillData, caster: Unit, cell: Vector2i) -> Array[Vector2i]:
+	return affected_cells_from(skill, caster.cell, cell)
+
+
+# Như affected_cells nhưng người dùng đứng ở `from` (AI dùng để xem trước từ ô nó sắp đứng)
+func affected_cells_from(skill: SkillData, from: Vector2i, cell: Vector2i) -> Array[Vector2i]:
 	var sp := parse_special(skill.special)
 	if sp.has("fire_wall"):
-		return _fire_wall_cells(caster, cell)
+		return _fire_wall_cells(from, cell)
 	var out: Array[Vector2i] = []
 	match skill.shape:
 		SkillData.Shape.MELEE, SkillData.Shape.SINGLE, SkillData.Shape.ARC, SkillData.Shape.POINT:
 			out.append(cell)
 		SkillData.Shape.SELF:
-			out.append(caster.cell)
+			out.append(from)
 		SkillData.Shape.SINGLE_AREA, SkillData.Shape.ARC_AREA, SkillData.Shape.POINT_AREA:
 			out = _disc(cell, skill.area_radius)
 		SkillData.Shape.LINE:
 			# Chỉ bị vật cản chặn (line_cells dừng ở ô không đi được); mọi mục tiêu trên đường đều bị ảnh hưởng
-			var dir := direction_vector(caster.cell, cell)
-			out = line_cells(caster.cell, dir, skill.range_cells)
+			var dir := direction_vector(from, cell)
+			out = line_cells(from, dir, skill.range_cells)
 		SkillData.Shape.DASH:
-			out = line_cells(caster.cell, direction_vector(caster.cell, cell), skill.range_cells)
+			out = line_cells(from, direction_vector(from, cell), skill.range_cells)
 	return out
 
 
 # Hỏa tường: 3 ô thẳng hàng: ô nhắm ở giữa, hai ô kề hai bên vuông góc với hướng bắn
-func _fire_wall_cells(caster: Unit, cell: Vector2i) -> Array[Vector2i]:
+func _fire_wall_cells(from: Vector2i, cell: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [cell]
-	var dir := direction_vector(caster.cell, cell)
+	var dir := direction_vector(from, cell)
 	if dir == Vector2.ZERO:
 		dir = Vector2.RIGHT
 	# Hướng vuông góc, snap về bội số của 60° (hướng kề trên lưới hex)
@@ -252,7 +257,7 @@ func _apply_effects(skill: SkillData, caster: Unit, target_cell: Vector2i,
 		var pushes: Array = []
 		for u in victims:
 			if _alive(u):
-				pushes.append({"unit": u, "dir": _push_direction(skill, caster, u, target_cell)})
+				pushes.append({"unit": u, "dir": push_direction(skill, caster.cell, u, target_cell)})
 		pushes.sort_custom(func(a, b):
 			return _vec(origin, a["unit"].cell).length() > _vec(origin, b["unit"].cell).length())
 		for p in pushes:
@@ -260,16 +265,20 @@ func _apply_effects(skill: SkillData, caster: Unit, target_cell: Vector2i,
 				await _push(p["unit"], p["dir"], skill.knockback)
 
 
-func _push_direction(skill: SkillData, caster: Unit, u: Unit, target_cell: Vector2i) -> Vector2:
+# Hướng đẩy của `u` khi người dùng đứng ở `from`: ra xa tâm nổ (kỹ năng lan) hoặc ra xa người dùng
+func push_direction(skill: SkillData, from: Vector2i, u: Unit, target_cell: Vector2i) -> Vector2:
 	if is_area_shape(skill.shape) and u.cell != target_cell:
-		return direction_vector(target_cell, u.cell)       # ra xa tâm nổ
-	return direction_vector(caster.cell, u.cell)           # ra xa người dùng
+		return direction_vector(target_cell, u.cell)
+	return direction_vector(from, u.cell)
 
 
-# Đẩy lùi theo GDD: bị cản thì nhận 5% Máu tối đa × số ô không đẩy được, đơn vị chặn nhận cùng lượng
-func _push(target: Unit, dir: Vector2, cells: int) -> void:
-	if cells <= 0 or dir == Vector2.ZERO or not _alive(target):
-		return
+# Xem trước kết quả đẩy lùi, không có tác dụng phụ (AI dùng để chấm điểm đẩy lùi).
+# Trả về {"dest": ô đến, "moved": số ô đã đẩy, "unmoved": số ô bị cản, "blocker": Unit hoặc null,
+# "damage": sát thương va chạm mỗi bên}
+func push_preview(target: Unit, dir: Vector2, cells: int) -> Dictionary:
+	var result := {"dest": target.cell, "moved": 0, "unmoved": 0, "blocker": null, "damage": 0}
+	if cells <= 0 or dir == Vector2.ZERO:
+		return result
 	var dest := target.cell
 	var moved := 0
 	var blocker: Unit = null
@@ -285,13 +294,28 @@ func _push(target: Unit, dir: Vector2, cells: int) -> void:
 		c = n
 		dest = n
 		moved += 1
-	if moved > 0:
-		await target.move_to(board, dest, 0.06 * moved + 0.06)
-		level.on_unit_moved(target, [dest])
 	var unmoved := cells - moved
-	if unmoved > 0 and _alive(target):
-		var dmg := maxi(1, roundi(target.max_health * COLLISION_RATIO * unmoved))
+	result["dest"] = dest
+	result["moved"] = moved
+	result["unmoved"] = unmoved
+	result["blocker"] = blocker
+	if unmoved > 0:
+		result["damage"] = maxi(1, roundi(target.max_health * COLLISION_RATIO * unmoved))
+	return result
+
+
+# Đẩy lùi theo GDD: bị cản thì nhận 5% Máu tối đa × số ô không đẩy được, đơn vị chặn nhận cùng lượng
+func _push(target: Unit, dir: Vector2, cells: int) -> void:
+	if cells <= 0 or dir == Vector2.ZERO or not _alive(target):
+		return
+	var pv := push_preview(target, dir, cells)
+	if pv["moved"] > 0:
+		await target.move_to(board, pv["dest"], 0.06 * pv["moved"] + 0.06)
+		level.on_unit_moved(target, [pv["dest"]])
+	if pv["unmoved"] > 0 and _alive(target):
+		var dmg: int = pv["damage"]
 		target.take_damage(dmg)
+		var blocker: Unit = pv["blocker"]
 		if blocker != null and _alive(blocker):
 			blocker.take_damage(dmg)
 
