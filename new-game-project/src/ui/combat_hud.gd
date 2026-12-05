@@ -7,13 +7,13 @@ const HUD_HEIGHT := 150
 const SLOTS_PER_PAGE := 10
 const SLOT_SIZE := 64
 
-var color_ink := Color("#1E1E24")
-var color_paper := Color("#F1E6CF")
-var color_paper_dark := Color("#D9CBAE")
-var color_hp := Color("#2F8F7B")
-var color_energy := Color("#3E6D8E")
-var color_gold := Color("#C9A227")
-var color_mist := Color("#8B9199")
+var color_ink := UiStyle.TEXT
+var color_paper := UiStyle.PAPER
+var color_paper_dark := UiStyle.PAPER_DARK
+var color_hp := UiStyle.HP
+var color_energy := UiStyle.ENERGY
+var color_gold := UiStyle.GOLD
+var color_mist := UiStyle.TEXT_MUTED
 
 # Nhãn chữ thay icon (chưa có asset). Sau này thêm khóa "icon" rồi gán texture cho nút.
 var base_action_defs := {
@@ -105,7 +105,7 @@ func _build_ui() -> void:
 	root.offset_top = -HUD_HEIGHT
 	root.offset_bottom = 0.0
 	root.mouse_filter = Control.MOUSE_FILTER_STOP     # bấm vào thanh HUD không lọt xuống sàn đấu
-	root.add_theme_stylebox_override("panel", _box(color_paper, color_ink, 3, 0))
+	root.add_theme_stylebox_override("panel", UiStyle.bar_panel())
 	add_child(root)
 
 	var margin := MarginContainer.new()
@@ -225,12 +225,7 @@ func _make_arrow(text: String, delta: int) -> Button:
 
 
 func _box(bg: Color, border: Color, border_w: int, radius: int = 4) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(border_w)
-	s.set_corner_radius_all(radius)
-	return s
+	return UiStyle.flat(bg, border, border_w, radius)
 
 
 # ---------- Cập nhật hiển thị ----------
@@ -331,13 +326,13 @@ func _style_slot(b: Button, state: String) -> void:
 	var font_color := color_ink
 	match state:
 		"active":
-			normal = _box(Color("#EBD98F"), color_gold, 4)
+			normal = UiStyle.button_style("normal", "selected")
 			hover = normal
 		"enabled":
-			normal = _box(Color("#FBF4E4"), color_ink, 3)
-			hover = _box(Color("#FFFFFF"), color_gold, 3)
+			normal = UiStyle.button_style("normal")
+			hover = UiStyle.button_style("hover")
 		"disabled":
-			normal = _box(color_paper_dark, color_mist, 2)
+			normal = UiStyle.button_style("disabled")
 			hover = normal
 			font_color = color_mist
 		_:  # empty

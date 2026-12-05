@@ -146,7 +146,7 @@ func _set_busy(busy: bool) -> void:
 
 func _set_hint(msg: String, is_error: bool) -> void:
 	footer_hint.text = msg
-	footer_hint.add_theme_color_override("font_color", COLOR_ERROR if is_error else UiStyle.MIST)
+	footer_hint.add_theme_color_override("font_color", COLOR_ERROR if is_error else UiStyle.TEXT_MUTED)
 
 
 # ---------- Dựng giao diện ----------
@@ -154,7 +154,7 @@ func _make_caption(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", UiStyle.INK)
+	l.add_theme_color_override("font_color", UiStyle.TEXT)
 	return l
 
 
@@ -165,26 +165,10 @@ func _make_edit(placeholder: String, secret: bool) -> LineEdit:
 	e.max_length = 128 if secret else 20
 	e.custom_minimum_size = Vector2(0, 52)
 	e.add_theme_font_size_override("font_size", 22)
-	e.add_theme_color_override("font_color", UiStyle.INK)
+	e.add_theme_color_override("font_color", UiStyle.TEXT)
 	e.add_theme_color_override("font_placeholder_color", UiStyle.MIST)
 	e.add_theme_color_override("caret_color", UiStyle.INK)
-	e.add_theme_stylebox_override("normal", _edit_style(false))
-	e.add_theme_stylebox_override("focus", _edit_style(true))
-	e.add_theme_stylebox_override("read_only", _edit_style(false))
 	return e
-
-
-func _edit_style(focused: bool) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(1, 1, 1, 0.55)
-	s.border_color = UiStyle.INK if focused else UiStyle.MIST
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 8
-	s.content_margin_bottom = 8
-	return s
 
 
 func _make_button(text: String, font_size: int, on_pressed: Callable) -> Button:

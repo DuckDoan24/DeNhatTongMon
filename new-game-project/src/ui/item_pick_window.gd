@@ -192,12 +192,12 @@ func _make_square(box_size: int, text: String, font_size: int) -> PanelContainer
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(box_size, box_size)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.add_theme_stylebox_override("panel", UiStyle.flat(Color("#FBF4E4"), UiStyle.GOLD, 3, 6))
+	p.add_theme_stylebox_override("panel",UiStyle.info_box())
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", UiStyle.INK)
+	l.add_theme_color_override("font_color", UiStyle.TEXT)
 	p.add_child(l)
 	return p

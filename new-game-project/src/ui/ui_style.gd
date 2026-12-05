@@ -22,7 +22,7 @@ const HP := Color("#2F8F7B")
 const ENERGY := Color("#3E6D8E")
 
 # ---------- Màu chữ (đổi ở đây là đổi toàn game) ----------
-const TEXT := INK                           # chữ chính
+const TEXT := PAPER                           # chữ chính
 const TEXT_MUTED := MIST                    # chữ phụ, gợi ý, bị khóa
 const TEXT_LIGHT := Color("#FFFFFF")        # chữ trên nền tối hoặc nền đỏ
 const TEXT_OUTLINE := INK                   # viền chữ khi đặt trên thanh
@@ -34,10 +34,10 @@ const BTN_PATH := "res://assets/ui/button/btn_%s.png"     # btn_normal, btn_hove
 const PANEL_PATH := "res://assets/ui/panel/panel.png"    # khung cửa sổ
 const CARD_PATH := "res://assets/ui/card/card.png"      # thẻ / ô thông tin
 const BAR_PATH := "res://assets/ui/bar/bar.png"        # thanh dưới (HUD chiến đấu, thanh triển khai)
-const FONT_PATH := "res://assets/fonts/ui.ttf"     # font chung (tùy chọn)
+const FONT_PATH := "res://assets/font/ui.ttf"     # font chung (tùy chọn)
 
 const BTN_MARGIN := 20.0                 # độ dày viền ảnh nút (không bị kéo giãn)
-const BTN_PAD := Vector2(55.0, 30.0)      # lề chữ trong nút: ngang, dọc
+const BTN_PAD := Vector2(45.0, 25.0)      # lề chữ trong nút: ngang, dọc
 const PANEL_MARGIN := 32.0
 const CARD_MARGIN := 16.0
 const BAR_MARGIN := 16.0

@@ -16,7 +16,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	var scroll := ScrollContainer.new()

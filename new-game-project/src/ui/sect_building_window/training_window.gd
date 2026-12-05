@@ -41,13 +41,13 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	var hint := Label.new()
 	hint.text = "Bấm ô + để chọn đệ tử. Kết quả được nhận khi bấm Sang tháng."
 	hint.add_theme_font_size_override("font_size", 16)
-	hint.add_theme_color_override("font_color", UiStyle.MIST)
+	hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	parent.add_child(hint)
 
 	# Lưới 3x3 nằm giữa cửa sổ
@@ -106,7 +106,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	message_label = Label.new()
 	message_label.add_theme_font_size_override("font_size", 18)
-	message_label.add_theme_color_override("font_color", UiStyle.INK)
+	message_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(message_label)
 
 	_build_picker()
@@ -327,7 +327,7 @@ func _make_icon_rect(initial_size: int) -> TextureRect:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", initial_size)
-	l.add_theme_color_override("font_color", UiStyle.INK)
+	l.add_theme_color_override("font_color", UiStyle.TEXT)
 	icon.add_child(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return icon
@@ -372,7 +372,7 @@ func _build_picker() -> void:
 
 	picker_title = Label.new()
 	picker_title.add_theme_font_size_override("font_size", 26)
-	picker_title.add_theme_color_override("font_color", UiStyle.INK)
+	picker_title.add_theme_color_override("font_color", UiStyle.TEXT)
 	vbox.add_child(picker_title)
 
 	var scroll := ScrollContainer.new()
@@ -436,7 +436,7 @@ func _open_picker(title: String, entries: Array) -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", 18)
-		l.add_theme_color_override("font_color", UiStyle.MIST if disabled else UiStyle.INK)
+		l.add_theme_color_override("font_color", UiStyle.TEXT_MUTED if disabled else UiStyle.TEXT)
 		h.add_child(l)
 	picker.visible = true
 

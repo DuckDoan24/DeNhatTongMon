@@ -18,7 +18,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	var center := CenterContainer.new()
@@ -30,7 +30,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	match_label = Label.new()
 	match_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	match_label.add_theme_font_size_override("font_size", 22)
-	match_label.add_theme_color_override("font_color", UiStyle.INK)
+	match_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(match_label)
 
 	# Nút Chiến đấu nằm ở hàng dưới cùng, trước nút Đóng
@@ -40,8 +40,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	fight_button.focus_mode = Control.FOCUS_NONE
 	fight_button.add_theme_font_size_override("font_size", 26)
 	UiStyle.apply_button(fight_button)
-	fight_button.add_theme_stylebox_override("normal", UiStyle.flat(Color("#EBD98F"), UiStyle.GOLD, 5))
-	fight_button.add_theme_stylebox_override("hover", UiStyle.flat(Color("#F6E7A8"), UiStyle.GOLD, 5))
+	fight_button.theme_type_variation = "ButtonPrimary"
 	fight_button.pressed.connect(_on_fight_pressed)
 	footer.add_child(fight_button)
 	footer.move_child(fight_button, close_button.get_index())

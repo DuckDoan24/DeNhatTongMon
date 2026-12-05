@@ -333,7 +333,7 @@ func _make_square(box_size: int, tex: Texture2D, bg: Color, border: Color,
 # ---------- Kiểu hiển thị ----------
 func _style_tabs(t: TabContainer) -> void:
 	t.add_theme_font_size_override("font_size", 20)
-	t.add_theme_stylebox_override("panel", UiStyle.flat(Color("#FBF4E4"), UiStyle.INK, 3, 6))
+	t.add_theme_stylebox_override("panel", UiStyle.info_box())
 	t.add_theme_stylebox_override("tab_selected", _tab_box(Color("#EBD98F"), UiStyle.GOLD))
 	t.add_theme_stylebox_override("tab_unselected", _tab_box(UiStyle.PAPER_DARK, UiStyle.MIST))
 	t.add_theme_stylebox_override("tab_hovered", _tab_box(Color("#FFFFFF"), UiStyle.GOLD))
@@ -349,12 +349,12 @@ func _tab_box(bg: Color, border: Color) -> StyleBoxFlat:
 
 
 func _style_list(list: ItemList) -> void:
-	list.add_theme_stylebox_override("panel", UiStyle.flat(Color("#FBF4E4"), UiStyle.INK, 3, 6))
+	list.add_theme_stylebox_override("panel", UiStyle.info_box())
 	list.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	list.add_theme_stylebox_override("hovered", UiStyle.flat(Color("#FFFFFF"), UiStyle.GOLD, 2, 4))
 	list.add_theme_stylebox_override("selected", UiStyle.flat(Color("#EBD98F"), UiStyle.GOLD, 2, 4))
 	list.add_theme_stylebox_override("selected_focus", UiStyle.flat(Color("#EBD98F"), UiStyle.GOLD, 2, 4))
-	list.add_theme_color_override("font_color", UiStyle.INK)
+	list.add_theme_color_override("font_color", UiStyle.TEXT)
 	list.add_theme_color_override("font_hovered_color", UiStyle.INK)
 	list.add_theme_color_override("font_selected_color", UiStyle.INK)
 	list.add_theme_constant_override("v_separation", 8)

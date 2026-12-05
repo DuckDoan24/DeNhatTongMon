@@ -5,11 +5,11 @@ signal confirmed
 
 const BAR_HEIGHT := 150
 
-var color_ink := Color("#1E1E24")
-var color_paper := Color("#F1E6CF")
-var color_paper_dark := Color("#D9CBAE")
-var color_gold := Color("#C9A227")
-var color_mist := Color("#8B9199")
+var color_ink := UiStyle.TEXT
+var color_paper := UiStyle.PAPER
+var color_paper_dark := UiStyle.PAPER_DARK
+var color_gold := UiStyle.GOLD
+var color_mist := UiStyle.TEXT_MUTED
 
 
 func _ready() -> void:
@@ -29,7 +29,7 @@ func _build_ui() -> void:
 	root.offset_top = -BAR_HEIGHT
 	root.offset_bottom = 0.0
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	root.add_theme_stylebox_override("panel", _box(color_paper, color_ink, 3, 0))
+	root.add_theme_stylebox_override("panel", UiStyle.bar_panel())
 	add_child(root)
 
 	var margin := MarginContainer.new()
@@ -79,17 +79,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _style_button(b: Button) -> void:
-	b.add_theme_stylebox_override("normal", _box(Color("#FBF4E4"), color_ink, 3, 6))
-	b.add_theme_stylebox_override("hover", _box(Color("#FFFFFF"), color_gold, 3, 6))
-	b.add_theme_stylebox_override("pressed", _box(Color("#EBD98F"), color_gold, 4, 6))
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, color_ink)
+	pass
 
 
 func _box(bg: Color, border: Color, border_w: int, radius: int = 4) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(border_w)
-	s.set_corner_radius_all(radius)
-	return s
+	return UiStyle.flat(bg, border, border_w, radius)

@@ -10,12 +10,12 @@ const INFO_WIDTH := 340       # khung thông tin bên phải ô avatar
 const ROW_HEIGHT := 56        # hàng đệ tử trong danh sách chọn
 const ROW_AVATAR := 44        # avatar thu nhỏ trong danh sách
 
-var color_ink := Color("#1E1E24")
-var color_paper := Color("#F1E6CF")
-var color_paper_dark := Color("#D9CBAE")
-var color_gold := Color("#C9A227")
-var color_mist := Color("#8B9199")
-var color_danger := Color("#C0392B")
+var color_ink := UiStyle.TEXT
+var color_paper := UiStyle.PAPER
+var color_paper_dark := UiStyle.PAPER_DARK
+var color_gold := UiStyle.GOLD
+var color_mist := UiStyle.TEXT_MUTED
+var color_danger := UiStyle.DANGER
 
 var roster: Array = []
 var slots: Array = [null, null, null]    # mỗi phần tử là DiscipleData hoặc null
@@ -77,7 +77,7 @@ func _build_ui() -> void:
 	
 	var window := PanelContainer.new()
 	window.custom_minimum_size = Vector2(960, 560)
-	window.add_theme_stylebox_override("panel", _box(color_paper, color_ink, 4, 8))
+	window.add_theme_stylebox_override("panel", UiStyle.panel())
 	center.add_child(window)
 	
 	var margin := MarginContainer.new()
@@ -463,12 +463,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 # ---------- Kiểu hiển thị ----------
 
 func _style_slot(b: Button, active: bool, filled: bool) -> void:
-	var bg := Color("#FBF4E4") if filled else color_paper_dark
+	var bg := UiStyle.CARD if filled else color_paper_dark
 	var border := color_gold if active else color_ink
 	var width := 5 if active else 3
 	b.add_theme_stylebox_override("normal", _box(bg, border, width, 6))
-	b.add_theme_stylebox_override("hover", _box(Color("#FFFFFF"), color_gold, 4, 6))
-	b.add_theme_stylebox_override("pressed", _box(Color("#EBD98F"), color_gold, 5, 6))
+	b.add_theme_stylebox_override("hover", _box(UiStyle.CARD_HOVER, color_gold, 4, 6))
+	b.add_theme_stylebox_override("pressed", _box(UiStyle.HIGHLIGHT, color_gold, 5, 6))
 	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(state, color_ink)
 
@@ -482,30 +482,12 @@ func _style_info(p: PanelContainer, active: bool, filled: bool) -> void:
 func _style_row(b: Button, current: bool) -> void:
 	var border := color_gold if current else color_ink
 	var bg := Color("#EBD98F") if current else Color("#FBF4E4")
-	b.add_theme_stylebox_override("normal", _box(bg, border, 3, 6))
-	b.add_theme_stylebox_override("hover", _box(Color("#FFFFFF"), color_gold, 3, 6))
-	b.add_theme_stylebox_override("pressed", _box(Color("#EBD98F"), color_gold, 4, 6))
-	b.add_theme_stylebox_override("disabled", _box(color_paper_dark, color_mist, 2, 6))
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, color_ink)
-	b.add_theme_color_override("font_disabled_color", color_mist)
+	b.theme_type_variation = "ButtonSelected" if current else ""
 
 
 func _style_button(b: Button) -> void:
-	b.add_theme_stylebox_override("normal", _box(Color("#FBF4E4"), color_ink, 3, 6))
-	b.add_theme_stylebox_override("hover", _box(Color("#FFFFFF"), color_gold, 3, 6))
-	b.add_theme_stylebox_override("pressed", _box(Color("#EBD98F"), color_gold, 4, 6))
-	b.add_theme_stylebox_override("disabled", _box(color_paper_dark, color_mist, 2, 6))
 	b.add_theme_font_size_override("font_size", 20)
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, color_ink)
-	b.add_theme_color_override("font_disabled_color", color_mist)
 
 
 func _box(bg: Color, border: Color, border_w: int, radius: int = 4) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(border_w)
-	s.set_corner_radius_all(radius)
-	return s
+	return UiStyle.flat(bg, border, border_w, radius)

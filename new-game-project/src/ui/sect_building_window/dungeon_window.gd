@@ -24,7 +24,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	info_label.text = "Thắng một cấp độ để mở khóa cấp độ kế tiếp và chế độ đánh tự động ở cấp độ đó."
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	list_box = VBoxContainer.new()

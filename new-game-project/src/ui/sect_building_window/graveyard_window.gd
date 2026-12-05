@@ -21,7 +21,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	var scroll := ScrollContainer.new()
@@ -45,7 +45,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	empty_label.text = "Chưa có đệ tử nào hy sinh."
 	empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_label.add_theme_font_size_override("font_size", 22)
-	empty_label.add_theme_color_override("font_color", UiStyle.MIST)
+	empty_label.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	wrap.add_child(empty_label)
 
 	GameState.roster_changed.connect(_refresh)

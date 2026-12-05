@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	tournament_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tournament_banner.add_theme_font_size_override("font_size", 24)
 	tournament_banner.add_theme_color_override("font_color", Color.WHITE)
-	tournament_banner.add_theme_stylebox_override("normal", UiStyle.flat(Color("#C0392B"), UiStyle.INK, 3, 6))
+	tournament_banner.add_theme_stylebox_override("normal", UiStyle.flat(UiStyle.DANGER, UiStyle.INK, 3, 6))
 	tournament_banner.anchor_left = 0.5
 	tournament_banner.anchor_right = 0.5
 	tournament_banner.offset_left = -320.0
@@ -206,7 +206,7 @@ func _info_box(parent: Control) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 22)
-	label.add_theme_color_override("font_color", UiStyle.INK)
+	label.add_theme_color_override("font_color", UiStyle.TEXT)
 	panel.add_child(label)
 	return label
 

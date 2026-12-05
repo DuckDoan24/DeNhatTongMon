@@ -89,7 +89,7 @@ func _build_ui() -> void:
 	account_label = Label.new()
 	account_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	account_label.add_theme_font_size_override("font_size", 20)
-	account_label.add_theme_color_override("font_color", UiStyle.MIST)
+	account_label.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	bar.add_child(account_label)
 	account_button = _make_button("Đăng nhập", _on_account_pressed)
 	account_button.custom_minimum_size = Vector2(160, 48)

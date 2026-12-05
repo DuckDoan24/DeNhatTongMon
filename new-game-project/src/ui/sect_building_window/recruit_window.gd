@@ -29,7 +29,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 
 	# Hàng "Võ giả còn lại" và nút Kiểm tra tư chất
@@ -40,7 +40,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	checks_label = Label.new()
 	checks_label.add_theme_font_size_override("font_size", 26)
-	checks_label.add_theme_color_override("font_color", UiStyle.INK)
+	checks_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	check_row.add_child(checks_label)
 
 	check_button = Button.new()
@@ -58,7 +58,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	message_label = Label.new()
 	message_label.add_theme_font_size_override("font_size", 18)
-	message_label.add_theme_color_override("font_color", UiStyle.INK)
+	message_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(message_label)
 
 	_add_upgrade_footer("chieu_hien")
@@ -116,7 +116,7 @@ func _refresh() -> void:
 				% GameState.months_until_refresh()
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint.add_theme_font_size_override("font_size", 22)
-		hint.add_theme_color_override("font_color", UiStyle.MIST)
+		hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 		card_area.add_child(hint)
 
 	_refresh_upgrade()

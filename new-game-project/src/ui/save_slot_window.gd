@@ -87,13 +87,13 @@ func _make_row(slot: int) -> Control:
 	var title := Label.new()
 	title.text = "Tự động lưu" if slot == SaveService.AUTOSAVE_SLOT else "Slot %d" % slot
 	title.add_theme_font_size_override("font_size", 24)
-	title.add_theme_color_override("font_color", UiStyle.INK)
+	title.add_theme_color_override("font_color", UiStyle.TEXT)
 	text.add_child(title)
 
 	var detail := Label.new()
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_theme_font_size_override("font_size", 18)
-	detail.add_theme_color_override("font_color", UiStyle.MIST)
+	detail.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	if is_empty:
 		detail.text = "(Trống)"
 	elif is_corrupt:

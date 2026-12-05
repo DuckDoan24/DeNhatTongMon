@@ -70,7 +70,7 @@ func _build_chrome() -> void:
 
 	title_label = Label.new()
 	title_label.add_theme_font_size_override("font_size", 36)
-	title_label.add_theme_color_override("font_color", UiStyle.INK)
+	title_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	vbox.add_child(title_label)
 
 	vbox.add_child(HSeparator.new())
@@ -88,7 +88,7 @@ func _build_chrome() -> void:
 	footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer_hint.add_theme_font_size_override("font_size", 18)
-	footer_hint.add_theme_color_override("font_color", UiStyle.MIST)
+	footer_hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
 	footer.add_child(footer_hint)
 
 	close_button = Button.new()

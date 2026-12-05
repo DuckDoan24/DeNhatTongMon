@@ -20,7 +20,7 @@ func _build_content(parent: VBoxContainer) -> void:
 	
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.INK)
+	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
 	parent.add_child(info_label)
 	
 	var body := HBoxContainer.new()
@@ -206,8 +206,7 @@ func _add_tu_vi_controls(d: DiscipleData, bar_max: float, bar_text: String) -> v
 		var item_name: String = Db.item(d.breakthrough_item_for()).name
 		b.text = "Đột phá lên %s" % DiscipleData.REALM_NAMES[d.realm_index + 1]
 		b.tooltip_text = "Tiêu hao 1 %s." % item_name
-		b.add_theme_stylebox_override("normal", UiStyle.flat(Color("#EBD98F"), UiStyle.GOLD, 5))
-		b.add_theme_stylebox_override("hover", UiStyle.flat(Color("#F6E7A8"), UiStyle.GOLD, 5))
+		b.theme_type_variation = "ButtonPrimary"
 		b.pressed.connect(_on_breakthrough_pressed.bind(d))
 		detail.add_child(b)
 	else:
