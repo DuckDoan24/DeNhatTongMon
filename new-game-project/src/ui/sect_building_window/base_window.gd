@@ -60,8 +60,9 @@ func _build_chrome() -> void:
 	center.add_child(window)
 
 	var margin := MarginContainer.new()
+	var pad := UiStyle.window_pad()      # khung ảnh đã có lề sẵn nên chỉ cần lề nhỏ
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
+		margin.add_theme_constant_override("margin_" + side, pad)
 	window.add_child(margin)
 
 	var vbox := VBoxContainer.new()
@@ -70,10 +71,11 @@ func _build_chrome() -> void:
 
 	title_label = Label.new()
 	title_label.add_theme_font_size_override("font_size", 36)
-	title_label.add_theme_color_override("font_color", UiStyle.TEXT)
+	title_label.add_theme_color_override("font_color", UiStyle.INK)
 	vbox.add_child(title_label)
 
-	vbox.add_child(HSeparator.new())
+	if not UiStyle.has_tex(UiStyle.PANEL_PATH):
+		vbox.add_child(HSeparator.new())     # khung ảnh đã có đường kẻ tiêu đề vẽ sẵn
 
 	content = VBoxContainer.new()
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -88,7 +90,7 @@ func _build_chrome() -> void:
 	footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer_hint.add_theme_font_size_override("font_size", 18)
-	footer_hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	footer_hint.add_theme_color_override("font_color", UiStyle.MIST)
 	footer.add_child(footer_hint)
 
 	close_button = Button.new()

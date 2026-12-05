@@ -27,6 +27,8 @@ static func build() -> Theme:
 	_button_type(t, "ButtonPrimary", "primary", "Button")     # nút chính: Chiến đấu, Bắt đầu, Đột phá
 	_button_type(t, "ButtonDanger", "danger", "Button")       # nút nguy hiểm: Đầu hàng, Rút lui, Xóa
 	_button_type(t, "ButtonSelected", "selected", "Button")   # mục đang được chọn trong danh sách
+	_button_type(t, "ButtonSlot", "slot", "Button")           # ô vuông (chọn đệ tử, công pháp)
+	_button_type(t, "ButtonRow", "row", "Button")             # hàng trong danh sách chọn
 
 	# Khung
 	t.set_stylebox("panel", "PanelContainer", UiStyle.panel())

@@ -79,7 +79,7 @@ func _make_card(i: int) -> Control:
 	texts.add_theme_constant_override("separation", 4)
 	hbox.add_child(texts)
 
-	var ink := UiStyle.INK if unlocked else UiStyle.MIST
+	var ink := UiStyle.INK2 if unlocked else UiStyle.MIST
 	texts.add_child(_label("Cấp độ %d: %s" % [level, d["name"]], 28, ink, false))
 
 	if cleared:

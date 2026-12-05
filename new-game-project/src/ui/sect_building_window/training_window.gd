@@ -41,13 +41,13 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	info_label = Label.new()
 	info_label.add_theme_font_size_override("font_size", 18)
-	info_label.add_theme_color_override("font_color", UiStyle.TEXT)
+	info_label.add_theme_color_override("font_color", UiStyle.INK)
 	parent.add_child(info_label)
 
 	var hint := Label.new()
 	hint.text = "Bấm ô + để chọn đệ tử. Kết quả được nhận khi bấm Sang tháng."
 	hint.add_theme_font_size_override("font_size", 16)
-	hint.add_theme_color_override("font_color", UiStyle.TEXT_MUTED)
+	hint.add_theme_color_override("font_color", UiStyle.MIST)
 	parent.add_child(hint)
 
 	# Lưới 3x3 nằm giữa cửa sổ
@@ -106,7 +106,7 @@ func _build_content(parent: VBoxContainer) -> void:
 
 	message_label = Label.new()
 	message_label.add_theme_font_size_override("font_size", 18)
-	message_label.add_theme_color_override("font_color", UiStyle.TEXT)
+	message_label.add_theme_color_override("font_color", UiStyle.INK)
 	parent.add_child(message_label)
 
 	_build_picker()
@@ -174,7 +174,7 @@ func _refresh_slot(i: int, unlocked: bool, slot: Dictionary) -> void:
 	var d: DiscipleData = slot["disciple"]
 	var tech: String = slot["technique"]
 	var big := big_buttons[i]
-	UiStyle.apply_button(big)       # đặt lại kiểu mặc định trước khi chỉnh theo trạng thái
+	UiStyle.apply_button(big, "slot")   # đặt lại kiểu ô vuông trước khi chỉnh theo trạng thái
 	big_icons[i].visible = false
 
 	if not unlocked:
@@ -200,7 +200,7 @@ func _refresh_slot(i: int, unlocked: bool, slot: Dictionary) -> void:
 
 	if with_technique:
 		var small := small_buttons[i]
-		UiStyle.apply_button(small)
+		UiStyle.apply_button(small, "slot")
 		small_icons[i].visible = false
 		small.text = ""
 		if not unlocked:
@@ -309,6 +309,7 @@ func _refresh_bar(i: int, unlocked: bool, d: DiscipleData, tech: String) -> void
 
 	var next_text := str(nxt) if nxt > 0 else "Tối đa"
 	bar_labels[i].text = "%d + %d / %s" % [cur, add, next_text]
+	bar_labels[i].add_theme_color_override("font_color", UiStyle.INK2)
 	root.tooltip_text = "%s: %d (hiện tại) + %d (nhận cuối tháng) / %s" % [what, cur, add, next_text]
 
 
@@ -327,7 +328,7 @@ func _make_icon_rect(initial_size: int) -> TextureRect:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", initial_size)
-	l.add_theme_color_override("font_color", UiStyle.TEXT)
+	l.add_theme_color_override("font_color", UiStyle.INK)
 	icon.add_child(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return icon
@@ -363,7 +364,7 @@ func _build_picker() -> void:
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
+		margin.add_theme_constant_override("margin_" + side, UiStyle.window_pad())
 	panel.add_child(margin)
 
 	var vbox := VBoxContainer.new()
@@ -372,7 +373,7 @@ func _build_picker() -> void:
 
 	picker_title = Label.new()
 	picker_title.add_theme_font_size_override("font_size", 26)
-	picker_title.add_theme_color_override("font_color", UiStyle.TEXT)
+	picker_title.add_theme_color_override("font_color", UiStyle.INK)
 	vbox.add_child(picker_title)
 
 	var scroll := ScrollContainer.new()
@@ -408,7 +409,7 @@ func _open_picker(title: String, entries: Array) -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(0, ENTRY_HEIGHT)
 		b.focus_mode = Control.FOCUS_NONE
-		UiStyle.apply_button(b)
+		UiStyle.apply_button(b, "row")
 		b.disabled = disabled
 		b.pressed.connect(_on_picker_choice.bind(e["action"]))
 		picker_list.add_child(b)
@@ -436,7 +437,7 @@ func _open_picker(title: String, entries: Array) -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("font_size", 18)
-		l.add_theme_color_override("font_color", UiStyle.TEXT_MUTED if disabled else UiStyle.TEXT)
+		l.add_theme_color_override("font_color", UiStyle.MIST if disabled else UiStyle.INK)
 		h.add_child(l)
 	picker.visible = true
 

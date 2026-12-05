@@ -40,7 +40,11 @@ var avatar_label: Label
 var hp_bar: ProgressBar
 var en_bar: ProgressBar
 var atk_label: Label
-var slot_buttons: Array[Button] = []
+# Các ô kỹ năng là PanelContainer (slot), không còn dùng Button.
+var skill_slots: Array[PanelContainer] = []
+var slot_icons: Array[TextureRect] = []
+var slot_key_labels: Array[Label] = []
+var hovered_slot := -1
 var prev_button: Button
 var next_button: Button
 var page_label: Label
@@ -172,19 +176,39 @@ func _build_ui() -> void:
 	slots_box.add_theme_constant_override("separation", 6)
 	row.add_child(slots_box)
 	for i in SLOTS_PER_PAGE:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 13)
-		b.pressed.connect(_on_slot_pressed.bind(i))
-		var key := Label.new()                        # nhãn phím tắt ở góc
+		# Slot là PanelContainer, chỉ chứa hình kỹ năng và nhãn phím tắt.
+		var slot := PanelContainer.new()
+		slot.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+		slot.mouse_filter = Control.MOUSE_FILTER_STOP
+		slot.add_theme_stylebox_override("panel", UiStyle.button_style("normal", "slot"))
+		slot.gui_input.connect(_on_slot_gui_input.bind(i))
+		slot.mouse_entered.connect(_on_slot_mouse_entered.bind(i))
+		slot.mouse_exited.connect(_on_slot_mouse_exited.bind(i))
+
+		var icon_rect := TextureRect.new()
+		icon_rect.name = "SkillIcon"
+		icon_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon_rect.offset_left = 8
+		icon_rect.offset_top = 8
+		icon_rect.offset_right = -8
+		icon_rect.offset_bottom = -8
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(icon_rect)
+
+		var key := Label.new()
 		key.text = str((i + 1) % 10)
 		key.position = Vector2(5, 1)
 		key.add_theme_font_size_override("font_size", 12)
 		key.add_theme_color_override("font_color", color_mist)
-		b.add_child(key)
-		slots_box.add_child(b)
-		slot_buttons.append(b)
+		key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(key)
+
+		slots_box.add_child(slot)
+		skill_slots.append(slot)
+		slot_icons.append(icon_rect)
+		slot_key_labels.append(key)
 
 	next_button = _make_arrow(">", 1)
 	row.add_child(next_button)
@@ -275,77 +299,96 @@ func _set_bar(bar: ProgressBar, value: float, max_value: float, text: String) ->
 func _refresh_slots() -> void:
 	var pages := _page_count()
 	for i in SLOTS_PER_PAGE:
-		var b := slot_buttons[i]
+		var slot := skill_slots[i]
+		var icon_rect := slot_icons[i]
 		var idx := page * SLOTS_PER_PAGE + i
-		if idx >= actions.size():                     # ô trống
-			b.text = ""
-			b.icon = null
-			b.tooltip_text = ""
-			b.disabled = true
-			_style_slot(b, "empty")
+
+		if idx >= actions.size():
+			icon_rect.texture = null
+			slot.tooltip_text = ""
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_style_slot(slot, "empty")
 			continue
+
 		var id := actions[idx]
 		var display_name: String = ""
 		var description: String = ""
 		if base_action_defs.get(id) != null:
 			match id:
 				"move":
-					b.icon = preload("res://assets/basic_icons/move.png")
+					icon_rect.texture = preload("res://assets/basic_icons/move.png")
 				"basic_attack":
-					b.icon = preload("res://assets/basic_icons/attack.png")
+					icon_rect.texture = preload("res://assets/basic_icons/attack.png")
 				"energize":
-					b.icon = preload("res://assets/basic_icons/energize.png")
+					icon_rect.texture = preload("res://assets/basic_icons/energize.png")
 				"wait":
-					b.icon = preload("res://assets/basic_icons/wait.png")
-			var s: Dictionary = base_action_defs.get(id)
-			display_name = s["display_name"]
-			description = s["description"]
+					icon_rect.texture = preload("res://assets/basic_icons/wait.png")
+			var action_data: Dictionary = base_action_defs[id]
+			display_name = action_data["display_name"]
+			description = action_data["description"]
 		else:
-			var s: SkillData = Db.skill(id)
-			b.icon = s.icon
-			display_name = s.display_name
-			description = s.description
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.expand_icon = true
-		b.tooltip_text = "%s [%d]\n%s" % [display_name, (i + 1) % 10, description]
-		if not _is_action_enabled(id):
-			b.disabled = true
-			_style_slot(b, "disabled")
+			var skill: SkillData = Db.skill(id)
+			icon_rect.texture = skill.icon
+			display_name = skill.display_name
+			description = skill.description
+
+		slot.tooltip_text = "%s [%d]\\n%s" % [
+			display_name, (i + 1) % 10, description
+		]
+
+		var enabled := _is_action_enabled(id)
+		slot.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+
+		if not enabled:
+			_style_slot(slot, "disabled")
 		else:
-			b.disabled = false
-			_style_slot(b, "active" if id == active_action else "enabled")
+			_style_slot(
+				slot,
+				"active" if id == active_action else (
+					"hover" if hovered_slot == i else "enabled"
+				)
+			)
+
 	prev_button.disabled = page <= 0
 	next_button.disabled = page >= pages - 1
 	page_label.text = "Trang %d / %d" % [page + 1, pages]
 	page_label.visible = pages > 1
 
 
-func _style_slot(b: Button, state: String) -> void:
-	var normal: StyleBoxFlat
-	var hover: StyleBoxFlat
-	var font_color := color_ink
+func _style_slot(slot: PanelContainer, state: String) -> void:
+	var style: StyleBox
 	match state:
 		"active":
-			normal = UiStyle.button_style("normal", "selected")
-			hover = normal
-		"enabled":
-			normal = UiStyle.button_style("normal")
-			hover = UiStyle.button_style("hover")
+			style = UiStyle.button_style("normal", "slot").duplicate()
+			if style is StyleBoxTexture:
+				(style as StyleBoxTexture).modulate_color = Color(1.0, 0.82, 0.48)
+			elif style is StyleBoxFlat:
+				(style as StyleBoxFlat).border_color = UiStyle.GOLD
+				(style as StyleBoxFlat).set_border_width_all(5)
+		"hover":
+			style = UiStyle.button_style("hover", "slot")
 		"disabled":
-			normal = UiStyle.button_style("disabled")
-			hover = normal
-			font_color = color_mist
-		_:  # empty
-			normal = _box(color_paper_dark, color_mist, 2)
-			hover = normal
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", hover)
-	b.add_theme_stylebox_override("disabled", normal)
-	b.add_theme_color_override("font_color", font_color)
-	b.add_theme_color_override("font_hover_color", font_color)
-	b.add_theme_color_override("font_pressed_color", font_color)
-	b.add_theme_color_override("font_disabled_color", font_color)
+			style = UiStyle.button_style("disabled", "slot")
+		_:
+			style = UiStyle.button_style("normal", "slot")
+	slot.add_theme_stylebox_override("panel", style)
+
+
+func _on_slot_gui_input(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_on_slot_pressed(i)
+
+
+func _on_slot_mouse_entered(i: int) -> void:
+	hovered_slot = i
+	_refresh_slots()
+
+
+func _on_slot_mouse_exited(i: int) -> void:
+	if hovered_slot == i:
+		hovered_slot = -1
+	_refresh_slots()
 
 
 func _page_count() -> int:
