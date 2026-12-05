@@ -41,7 +41,7 @@ const TEXT_SUCCESS := SUCCESS
 # "pad": lề chữ bên trong. Nên bằng khoảng margin để chữ không đè lên họa tiết.
 const BTN_CFG := {
 	# Nút thường (ảnh btn_*.png): nút dài có cánh ở hai đầu.
-	"btn": {"margin": Vector4(48, 14, 48, 14), "pad": Vector4(56, 20, 56, 20)},
+	"btn": {"margin": Vector4(48, 20, 48, 20), "pad": Vector4(56, 20, 56, 20)},
 	# Ô vuông (ảnh slot_*.png): ô chọn đệ tử, công pháp.
 	"slot": {"margin": Vector4(16, 16, 16, 16), "pad": Vector4(8, 8, 8, 8)},
 	# Hàng trong danh sách chọn (ảnh row_*.png).

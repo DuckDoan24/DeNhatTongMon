@@ -7,6 +7,7 @@ enum Shape { MELEE, SINGLE, LINE, ARC, POINT, SINGLE_AREA, ARC_AREA, POINT_AREA,
 @export var display_name := ""
 @export_multiline var description := ""
 @export var icon: Texture2D
+@export var vfx: Texture2D
 @export var energy_cost := 0
 @export var shape: Shape = Shape.SINGLE
 @export var range_cells := 1

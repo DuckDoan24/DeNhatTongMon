@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://h1l25axqgtt0" path="res://assets/skill_icons/fire_01/fire_01_03.png" id="1_h402w"]
 [ext_resource type="Script" uid="uid://bnx31784vcleu" path="res://src/data/skill_data.gd" id="1_rj1i8"]
+[ext_resource type="Texture2D" uid="uid://bofjimijxkenv" path="res://assets/vfx/fire_01_03.png" id="3_jia7e"]
 
 [resource]
 script = ExtResource("1_rj1i8")
@@ -9,6 +10,7 @@ id = "fire_01_03"
 display_name = "Liệt Diễm Bạo"
 description = "4, bán kính 1 Gây 100% ATK lên mục tiêu chính; kẻ địch xung quanh nhận 40% ATK và bị đẩy lùi 1 ô khỏi tâm"
 icon = ExtResource("1_h402w")
+vfx = ExtResource("3_jia7e")
 energy_cost = 35
 shape = 7
 range_cells = 4

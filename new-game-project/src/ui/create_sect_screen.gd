@@ -94,6 +94,7 @@ func _build_form() -> Control:
 		cb.focus_mode = Control.FOCUS_NONE
 		cb.add_theme_font_size_override("font_size", 24)
 		cb.toggled.connect(_on_school_toggled.bind(id))
+		UiStyle.apply_button(cb, "slot")
 		vbox.add_child(cb)
 		school_checks[id] = cb
 
@@ -103,6 +104,7 @@ func _build_form() -> Control:
 	tutorial_check.button_pressed = true
 	tutorial_check.focus_mode = Control.FOCUS_NONE
 	tutorial_check.add_theme_font_size_override("font_size", 24)
+	UiStyle.apply_button(tutorial_check, "slot")
 	vbox.add_child(tutorial_check)
 	vbox.add_child(_label(
 		"Bật: bắt đầu với 2 đệ tử trung thành, Vân Trưởng lão chỉ từng bước từ chiêu mộ, Bí Cảnh, tu luyện tới học công pháp. "

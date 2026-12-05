@@ -3,6 +3,8 @@ extends RefCounted
 
 const HIT_GAP := 0.2              # nghỉ giữa các đòn của kỹ năng nhiều lần đánh
 const COLLISION_RATIO := 0.05     # sát thương va chạm = 5% Máu tối đa × số ô không đẩy được
+const VFX_LIFT := Vector2(0, -40) # nâng điểm bắn/đích lên ngang thân nhân vật (gốc Unit nằm ở chân)
+const VFX_Z := 20
 
 var level          # node Level: board, ground_effects, find_unit_at_cell, add_fire_tile, on_unit_moved
 
@@ -341,6 +343,14 @@ func _play_cast(skill: SkillData, caster: Unit, target_cell: Vector2i, cells: Ar
 	var from := caster.global_position
 	var to: Vector2 = board.cell_to_world(target_cell)
 	var color := caster.color
+
+	# Kỹ năng có ảnh VFX thì dùng ảnh; không có (hoặc hình dạng chưa hỗ trợ) thì vẽ bằng code như cũ
+	if skill.vfx != null:
+		var handled: bool = await _play_vfx(skill, skill.vfx, caster, target_cell, cells)
+		if handled:
+			level.ground_effects.flash(cells, color, 0.4)
+			return
+
 	match skill.shape:
 		SkillData.Shape.MELEE:
 			await caster.lunge(to)
@@ -358,6 +368,146 @@ func _play_cast(skill: SkillData, caster: Unit, target_cell: Vector2i, cells: Ar
 			await level.get_tree().create_timer(0.1).timeout    # không đường đạn: đòn xuất hiện tại ô đích
 	level.ground_effects.flash(cells, color, 0.4)
 
+
+# ---------- VFX bằng ảnh (một texture, chuyển động bằng Tween) ----------
+# Ảnh vẽ hướng sang PHẢI (+X); code tự xoay theo hướng bắn.
+# - Cầu lửa (Hỏa Cầu Thuật): bay vòng cung (ARC) hoặc bay thẳng (SINGLE)
+# - Nổ lửa (Liệt Diễm Bạo): bung to tại ô đích, phủ cả bán kính lan
+# - Kiếm khí (Kiếm Khí Phi Tuyến): bay thẳng dọc đường rồi mờ dần
+# - Tia lửa xuyên thấu (Viêm Long Quyển): kéo dài từ người dùng tới cuối đường rồi mờ dần
+# Trả về true nếu đã xử lý (để _play_cast bỏ qua đường vẽ bằng code).
+func _play_vfx(skill: SkillData, tex: Texture2D, caster: Unit, target_cell: Vector2i,
+		cells: Array[Vector2i]) -> bool:
+	var from := caster.global_position + VFX_LIFT
+	var to: Vector2 = board.cell_to_world(target_cell) + VFX_LIFT
+	match skill.shape:
+		SkillData.Shape.ARC:
+			await _vfx_projectile(tex, from, to, 0.35, true)
+		SkillData.Shape.SINGLE:
+			await _vfx_projectile(tex, from, to, 0.22, false)
+		SkillData.Shape.ARC_AREA, SkillData.Shape.SINGLE_AREA, SkillData.Shape.POINT, SkillData.Shape.POINT_AREA:
+			await _vfx_explosion(tex, board.cell_to_world(target_cell) + VFX_LIFT * 0.5, skill.area_radius)
+		SkillData.Shape.LINE:
+			if cells.is_empty():
+				return true                                     # bị chặn ngay trước mặt: không có gì để vẽ
+			var end: Vector2 = board.cell_to_world(cells[cells.size() - 1]) + VFX_LIFT
+			if _vfx_is_beam(skill):
+				await _vfx_beam(tex, from, end)
+			else:
+				await _vfx_travel(tex, from, end)
+		_:
+			return false                                        # MELEE, SELF, DASH: giữ hiệu ứng cũ
+	return true
+
+
+# LINE có hai kiểu: tia kéo dài (mặc định nếu có thiêu đốt, như Viêm Long Quyển) hoặc vật thể bay
+# (như Kiếm Khí Phi Tuyến). Ghi đè trong cột special bằng "vfx_beam" hoặc "vfx_travel".
+func _vfx_is_beam(skill: SkillData) -> bool:
+	var sp := parse_special(skill.special)
+	if sp.has("vfx_beam"):
+		return true
+	if sp.has("vfx_travel"):
+		return false
+	return skill.burn_turns > 0
+
+
+# Khoảng cách giữa hai ô kề nhau (px), dùng để co giãn VFX theo kích thước lưới
+func _cell_px() -> float:
+	var n: Array = board.get_surrounding_cells(Vector2i.ZERO)
+	return _vec(Vector2i.ZERO, n[0]).length() if not n.is_empty() else 64.0
+
+
+# Hệ số scale để cạnh dài nhất của ảnh bằng `px`
+func _fit(tex: Texture2D, px: float) -> float:
+	return px / maxf(1.0, float(maxi(tex.get_width(), tex.get_height())))
+
+
+func _make_vfx(tex: Texture2D) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.z_index = VFX_Z
+	level.add_child(s)
+	return s
+
+
+# Cầu lửa: bay từ `from` tới `to`, xoay theo hướng bay
+func _vfx_projectile(tex: Texture2D, from: Vector2, to: Vector2, duration: float, arc: bool) -> void:
+	var s := _make_vfx(tex)
+	var k := _fit(tex, _cell_px() * 0.9)
+	s.scale = Vector2(k, k)
+	s.global_position = from
+	s.rotation = (to - from).angle()
+	var t := s.create_tween()
+	t.tween_method(_set_vfx_pos.bind(s, from, to, arc), 0.0, 1.0, duration)
+	await t.finished
+	s.queue_free()
+
+
+func _set_vfx_pos(p: float, s: Sprite2D, from: Vector2, to: Vector2, arc: bool) -> void:
+	var pos := from.lerp(to, p)
+	if arc:
+		pos.y -= sin(p * PI) * 70.0
+	if pos != s.global_position:
+		s.rotation = (pos - s.global_position).angle()          # đầu ảnh luôn hướng theo quỹ đạo
+	s.global_position = pos
+
+
+# Nổ lửa: bung từ nhỏ ra lớn tại `at`, phủ bán kính lan rồi mờ dần.
+# Chỉ chờ đến lúc nổ bung ra để sát thương hiện ra đúng nhịp; phần mờ dần chạy tiếp ở nền.
+func _vfx_explosion(tex: Texture2D, at: Vector2, radius: int) -> void:
+	var s := _make_vfx(tex)
+	var k := _fit(tex, _cell_px() * (2.0 * radius + 1.5))
+	s.scale = Vector2(k, k) * 0.25
+	s.global_position = at
+	var t := s.create_tween()
+	t.set_parallel(true)
+	var grow := t.tween_property(s, "scale", Vector2(k, k), 0.22)
+	grow.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(s, "modulate:a", 0.0, 0.2).set_delay(0.2)
+	t.chain().tween_callback(s.queue_free)
+	await level.get_tree().create_timer(0.2).timeout
+
+
+# Kiếm khí: bay thẳng dọc đường, to dần lúc xuất phát, mờ dần ở cuối
+func _vfx_travel(tex: Texture2D, from: Vector2, to: Vector2) -> void:
+	var s := _make_vfx(tex)
+	var k := _fit(tex, _cell_px() * 1.2)
+	var dur := clampf(from.distance_to(to) / 1100.0, 0.15, 0.4)
+	s.scale = Vector2(k, k) * 0.6
+	s.global_position = from
+	s.rotation = (to - from).angle()
+	var t := s.create_tween()
+	t.set_parallel(true)
+	t.tween_property(s, "global_position", to, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_property(s, "scale", Vector2(k, k), dur * 0.3)
+	t.tween_property(s, "modulate:a", 0.0, dur * 0.3).set_delay(dur * 0.7)
+	await t.finished
+	s.queue_free()
+
+
+# Tia lửa xuyên thấu: ảnh được kéo dài ra từ người dùng tới cuối đường, giữ một nhịp rồi mờ dần.
+# Gốc ảnh đặt ở mép trái giữa chiều cao nên ảnh dài ra đúng một phía.
+func _vfx_beam(tex: Texture2D, from: Vector2, to: Vector2) -> void:
+	var length := from.distance_to(to)
+	if length < 1.0:
+		return
+	var s := _make_vfx(tex)
+	s.centered = false
+	s.offset = Vector2(0.0, -tex.get_height() / 2.0)
+	s.global_position = from
+	s.rotation = (to - from).angle()
+	var sx := length / maxf(1.0, float(tex.get_width()))
+	var sy := _cell_px() * 0.9 / maxf(1.0, float(tex.get_height()))
+	s.scale = Vector2(0.0, sy)
+	var t := s.create_tween()
+	t.tween_property(s, "scale:x", sx, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.08)
+	t.tween_property(s, "modulate:a", 0.0, 0.25)
+	t.tween_callback(s.queue_free)
+	await level.get_tree().create_timer(0.12).timeout
+
+
+# ---------- Đường vẽ bằng code (dùng khi kỹ năng không có ảnh VFX) ----------
 
 func _fly(from: Vector2, to: Vector2, color: Color, duration: float, arc: bool) -> void:
 	var dot := Polygon2D.new()

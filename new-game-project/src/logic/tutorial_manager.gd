@@ -23,7 +23,7 @@ const DIM := Color(0, 0, 0, 0.55)
 const GOLD := Color("#C9A227")
 const HOLE_PAD := 8.0
 const ELDER_NAME := "Vân Trưởng lão"
-
+const AVATAR_PATH := "res://assets/basic_icons/master_icon.png"
 enum Lock { FREE, FULL, HOLE }
 
 var main: Main = null
@@ -538,15 +538,11 @@ func _build_dialog() -> void:
 	portrait.custom_minimum_size = Vector2(96, 96)
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	portrait.add_theme_stylebox_override("panel", UiStyle.flat(Color("#2F8F7B"), UiStyle.INK, 3, 8))
-	var initial := Label.new()
-	initial.text = "Vân"
-	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	initial.add_theme_font_size_override("font_size", 30)
-	initial.add_theme_color_override("font_color", Color.WHITE)
-	initial.add_theme_color_override("font_outline_color", UiStyle.INK)
-	initial.add_theme_constant_override("outline_size", 6)
-	portrait.add_child(initial)
+	var tr := TextureRect.new()
+	tr.texture = preload(AVATAR_PATH)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.add_child(tr)
 	row.add_child(portrait)
 
 	var col := VBoxContainer.new()

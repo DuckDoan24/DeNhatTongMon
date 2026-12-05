@@ -198,6 +198,7 @@ func _build_ui() -> void:
 	
 	var back_button := Button.new()
 	back_button.text = "Quay lại"
+	back_button.add_theme_color_override("font_color", UiStyle.INK)
 	back_button.custom_minimum_size = Vector2(150, 48)
 	back_button.focus_mode = Control.FOCUS_NONE
 	_style_button(back_button)
@@ -206,6 +207,7 @@ func _build_ui() -> void:
 	
 	confirm_button = Button.new()
 	confirm_button.text = "Xác nhận"
+	confirm_button.add_theme_color_override("font_color", UiStyle.INK)
 	confirm_button.custom_minimum_size = Vector2(180, 48)
 	confirm_button.focus_mode = Control.FOCUS_NONE
 	_style_button(confirm_button)
@@ -236,10 +238,10 @@ func _refresh_slots() -> void:
 		b.add_theme_font_size_override("font_size", 56)
 		b.text = "" if filled else "+"
 		
-		var name_color := color_ink if filled else color_mist
+		var name_color := UiStyle.INK2 if filled else color_mist
 		slot_names[i].add_theme_color_override("font_color", name_color)
-		slot_realms[i].add_theme_color_override("font_color", color_ink if filled else color_mist)
-		slot_stats[i].add_theme_color_override("font_color", color_ink)
+		slot_realms[i].add_theme_color_override("font_color", UiStyle.INK2 if filled else color_mist)
+		slot_stats[i].add_theme_color_override("font_color", UiStyle.INK2)
 		if filled:
 			slot_names[i].text = d.display_name
 			slot_realms[i].text = _realm_text(d)
