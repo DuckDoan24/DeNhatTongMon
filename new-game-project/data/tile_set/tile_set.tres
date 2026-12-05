@@ -1,26 +1,10 @@
 [gd_resource type="TileSet" format=3 uid="uid://tcmmu0i12s3f"]
 
-[ext_resource type="Texture2D" uid="uid://c70l3uo3kkgxd" path="res://assets/hex80.png" id="1_eo5t4"]
-[ext_resource type="Texture2D" uid="uid://c5c5drt6rlgap" path="res://assets/mountain80.png" id="2_ocrla"]
 [ext_resource type="Texture2D" uid="uid://6oo4dbjeeytu" path="res://assets/tiles/jungle_path_tile.png" id="3_tsk1i"]
 [ext_resource type="Texture2D" uid="uid://dgytil0u4s0aa" path="res://assets/tiles/mountain_path_tile.png" id="4_esmou"]
 [ext_resource type="Texture2D" uid="uid://csm34c7hhskc5" path="res://assets/tiles/stone_tile.png" id="5_7k1tv"]
 [ext_resource type="Texture2D" uid="uid://dngnip0bkd4sh" path="res://assets/tiles/tournament_tile.png" id="6_vnrrn"]
 [ext_resource type="Texture2D" uid="uid://dd4u37rlmhicj" path="res://assets/tiles/tree_tile.png" id="7_8sde0"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_etnnc"]
-texture = ExtResource("1_eo5t4")
-margins = Vector2i(0, 40)
-separation = Vector2i(80, 80)
-texture_region_size = Vector2i(80, 80)
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_r74eu"]
-texture = ExtResource("2_ocrla")
-margins = Vector2i(0, 40)
-texture_region_size = Vector2i(80, 80)
-0:0/0 = 0
-0:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u8stf"]
 texture = ExtResource("3_tsk1i")
@@ -36,6 +20,7 @@ texture_region_size = Vector2i(80, 80)
 texture = ExtResource("5_7k1tv")
 texture_region_size = Vector2i(80, 80)
 0:0/0 = 0
+0:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3krhm"]
 texture = ExtResource("6_vnrrn")
@@ -46,14 +31,13 @@ texture_region_size = Vector2i(80, 80)
 texture = ExtResource("7_8sde0")
 texture_region_size = Vector2i(80, 80)
 0:0/0 = 0
+0:0/0/custom_data_0 = true
 
 [resource]
 tile_shape = 3
 tile_size = Vector2i(80, 80)
 custom_data_layer_0/name = "is_blocked"
 custom_data_layer_0/type = 1
-sources/0 = SubResource("TileSetAtlasSource_etnnc")
-sources/1 = SubResource("TileSetAtlasSource_r74eu")
 sources/4 = SubResource("TileSetAtlasSource_u8stf")
 sources/5 = SubResource("TileSetAtlasSource_ueu5b")
 sources/6 = SubResource("TileSetAtlasSource_rprt8")

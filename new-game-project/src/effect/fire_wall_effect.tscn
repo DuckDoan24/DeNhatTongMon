@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://c7pv8qoike8u8"]
+
+[ext_resource type="Texture2D" uid="uid://mlsssa4iqk7k" path="res://assets/effects/fire_wall.png" id="1_lj3q5"]
+
+[node name="FireWallEffect" type="Node2D" unique_id=69248151]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=827407429]
+texture = ExtResource("1_lj3q5")

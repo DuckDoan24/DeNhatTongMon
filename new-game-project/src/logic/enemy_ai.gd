@@ -94,7 +94,6 @@ func plan(units: Array[Unit]) -> Dictionary:
 					"skill": act["skill"],
 					"target_cell": act["target_cell"],
 				}
-	print(result)
 	return result
 
 

@@ -76,7 +76,6 @@ func _setup_sprite() -> void:
 	sprite.position = foot_offset                                   # đặt chân lên ô
 	add_child(sprite)
 	if team == Team.ENEMY:
-		sprite.material = preload("res://assets/shaders/enemy_outline.tres")
 		sprite.flip_h = true
 
 
@@ -108,8 +107,10 @@ func _draw_health_bar() -> void:
 	var pos := Vector2(-w / 2.0, -_top() - 16.0)
 	draw_rect(Rect2(pos, Vector2(w, h)), Color("#1E1E24"))
 	var ratio := float(health) / float(max_health)
-	var fill := Color("#2F8F7B").lerp(Color("#C0392B"), 1.0 - ratio)
-	draw_rect(Rect2(pos, Vector2(w * ratio, h)), fill)
+	if team == Team.PLAYER:
+		draw_rect(Rect2(pos, Vector2(w * ratio, h)), Color("#2F8F7B"))
+	else:
+		draw_rect(Rect2(pos, Vector2(w * ratio, h)), Color("#C0392B"))
 
 
 func set_selected(value: bool) -> void:

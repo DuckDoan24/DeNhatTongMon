@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://biei5xjx8g4p3"]
+
+[ext_resource type="Texture2D" uid="uid://3sdak4yd2rcl" path="res://assets/effects/burn_tile.png" id="1_afnqf"]
+
+[node name="FireEffect" type="Node2D" unique_id=69248151]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=827407429]
+texture = ExtResource("1_afnqf")

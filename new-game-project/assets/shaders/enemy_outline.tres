@@ -1,8 +1,0 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://dkakr25klfc46"]
-
-[ext_resource type="Shader" uid="uid://g2alrwkumjfe" path="res://assets/shaders/enemy_outline.gdshader" id="1_ug37k"]
-
-[resource]
-shader = ExtResource("1_ug37k")
-shader_parameter/outline_color = Color(0.75, 0.22, 0.17, 1)
-shader_parameter/width = 2.0

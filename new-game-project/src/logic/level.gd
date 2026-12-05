@@ -9,9 +9,9 @@ signal unit_died(unit: Unit)
 
 @onready var board: HexMap = $HexMap
 @onready var unit_container: Node2D = $Units
+@onready var ground_effects: GroundEffectLayer = $GroundEffectLayer
 
 var overlay: RangeOverlay
-var ground_effects: GroundEffectLayer
 
 func _ready() -> void:
 	# Lớp tô sáng nằm ngay sau HexMap nên đơn vị vẽ đè lên trên
@@ -19,11 +19,8 @@ func _ready() -> void:
 	overlay = RangeOverlay.new()
 	overlay.board = board
 	add_child(overlay)
-	move_child(overlay, board.get_index() + 1)
-	ground_effects = GroundEffectLayer.new()
+	move_child(overlay, ground_effects.get_index() + 1)
 	ground_effects.board = board
-	add_child(ground_effects)
-	move_child(ground_effects, board.get_index() + 1)
 
 
 # ---------- Điểm spawn ----------
