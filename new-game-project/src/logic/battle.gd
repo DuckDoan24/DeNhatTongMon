@@ -55,6 +55,7 @@ func _ready() -> void:
 
 # ---------- Nạp màn ----------
 func start_level(scene: PackedScene, new_party: Array = []) -> void:
+	AudioManager.play_music("combat")
 	level_scene = scene
 	party.clear()
 	for d in new_party:
@@ -291,6 +292,7 @@ func _try_attack(attacker: Unit, target: Unit) -> void:
 		return
 	_set_mode(Mode.NONE)
 	var session := _session
+	AudioManager.play_sfx(attacker.sfx_name)
 	await attacker.attack(target)
 	if session != _session:
 		return
@@ -302,6 +304,7 @@ func _cast_skill(cell: Vector2i) -> void:
 	var skill := active_skill
 	_set_mode(Mode.NONE)
 	var session := _session
+	AudioManager.play_sfx(unit.sfx_name)
 	await runner.execute(skill, unit, cell)
 	if session != _session:
 		return

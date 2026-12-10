@@ -13,6 +13,7 @@ var account_window: AccountWindow
 
 
 func _ready() -> void:
+	AudioManager.play_music("menu")
 	layer = 25
 	_build_ui()
 	refresh()

@@ -75,6 +75,7 @@ func _hide_windows() -> void:
 
 # Mở màn hình Tông môn (luôn đóng mọi cửa sổ công trình đang mở)
 func open_screen() -> void:
+	AudioManager.play_music("sect")
 	Backdrop.set_background(preload("res://assets/backgrounds/sect_background.png"))
 	_hide_windows()
 	_refresh_info()

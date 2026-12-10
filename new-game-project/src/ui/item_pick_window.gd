@@ -132,7 +132,8 @@ func _make_row(item_id: String, qty: int) -> Control:
 	hbox.add_theme_constant_override("separation", 12)
 	margin.add_child(hbox)
 
-	hbox.add_child(_make_square(60, item.short, 18))
+	hbox.add_child(_make_square(60, item.icon, Color("#FBF4E4"),
+		UiStyle.GOLD))
 
 	var texts := VBoxContainer.new()
 	texts.custom_minimum_size = Vector2(220, 0)
@@ -187,17 +188,18 @@ func _label(text: String, size: int, color: Color, wrap: bool = false) -> Label:
 	return l
 
 
-# Ô vuông có chữ ở giữa. Khi có asset, thay Label bằng TextureRect trong hàm này.
-func _make_square(box_size: int, text: String, font_size: int) -> PanelContainer:
+func _make_square(box_size: int, tex: Texture2D, bg: Color, border: Color,
+		tint: Color = Color.WHITE) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(box_size, box_size)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	p.add_theme_stylebox_override("panel",UiStyle.info_box())
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", UiStyle.TEXT)
-	p.add_child(l)
+	p.add_theme_stylebox_override("panel", UiStyle.flat(bg, border, 3, 6))
+	
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = tint
+	p.add_child(tr)
+	
 	return p

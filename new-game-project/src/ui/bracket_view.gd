@@ -6,7 +6,12 @@ const GAP_X := 14.0           # khoảng cách ngang giữa các ô ở hàng d�
 const ROW_GAP := 72.0         # khoảng cách dọc giữa các hàng
 const LEVELS := 4             # 8 đội, 4, 2, 1
 
-var boxes: Array = []         # boxes[level][i] = {"panel": PanelContainer, "label": Label}
+# Thẻ luôn nền sáng nên dùng màu chữ/viền tối cố định, không lấy từ UiStyle.INK
+# (INK có thể là màu sáng khi giao diện tối)
+const CARD_BG := Color("#FBF4E4")
+const CARD_INK := Color("#1E1E24")
+
+var boxes: Array = []         # boxes[level][i] = {"panel": Panel, "label": Label}
 
 
 func _init() -> void:
@@ -30,17 +35,24 @@ func _build() -> void:
 	for level in LEVELS:
 		var row: Array = []
 		for i in (8 >> level):
-			var panel := PanelContainer.new()
+			# Dùng Panel (không phải PanelContainer): Panel không tự đổi cỡ theo nội dung, nên Label tự xuống dòng
+			# không thể làm thẻ phình ra. Thẻ luôn đúng BOX.
+			var panel := Panel.new()
+			panel.add_theme_stylebox_override("panel", UiStyle.flat(CARD_BG, CARD_INK, 3, 6))
 			panel.custom_minimum_size = BOX
 			panel.size = BOX
+			panel.clip_contents = true
 			panel.position = Vector2(_center_x(level, i) - BOX.x / 2.0, _top_y(level))
+			add_child(panel)
 			var label := Label.new()
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.max_lines_visible = 2                         # tên quá dài thì cắt bằng dấu ba chấm
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			label.add_theme_font_size_override("font_size", 15)
 			panel.add_child(label)
-			add_child(panel)
+			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 			row.append({"panel": panel, "label": label})
 		boxes.append(row)
 
@@ -50,7 +62,7 @@ func show_tournament(t: Tournament) -> void:
 	for level in LEVELS:
 		for i in boxes[level].size():
 			var team: String = t.levels[level][i]
-			var panel: PanelContainer = boxes[level][i]["panel"]
+			var panel: Panel = boxes[level][i]["panel"]
 			var label: Label = boxes[level][i]["label"]
 			label.text = team if team != "" else "?"
 
@@ -73,11 +85,11 @@ func show_tournament(t: Tournament) -> void:
 	queue_redraw()
 
 
-func _style_box(panel: PanelContainer, label: Label, kind: String) -> void:
-	var bg := Color("#FBF4E4")
-	var border := UiStyle.INK
+func _style_box(panel: Panel, label: Label, kind: String) -> void:
+	var bg := CARD_BG
+	var border := CARD_INK
 	var width := 3
-	var font := UiStyle.INK
+	var font := CARD_INK
 	match kind:
 		"player":
 			bg = Color("#EBD98F")

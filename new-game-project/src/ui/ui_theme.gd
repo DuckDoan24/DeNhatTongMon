@@ -31,7 +31,11 @@ static func build() -> Theme:
 	_button_type(t, "ButtonRow", "row", "Button")             # hàng trong danh sách chọn
 
 	# Khung
-	t.set_stylebox("panel", "PanelContainer", UiStyle.panel())
+	# PanelContainer mặc định phải GỌN: trong code có hơn 20 PanelContainer nhỏ (thẻ, ô, nhãn) mà
+	# khung cửa sổ có viền dày sẽ làm chúng phình to. Khung cửa sổ dùng riêng WindowPanel.
+	t.set_stylebox("panel", "PanelContainer", UiStyle.flat(UiStyle.CARD, UiStyle.INK, 3, 6))
+	t.set_type_variation("WindowPanel", "PanelContainer")
+	t.set_stylebox("panel", "WindowPanel", UiStyle.panel())
 	t.set_type_variation("CardPanel", "PanelContainer")
 	t.set_stylebox("panel", "CardPanel", UiStyle.info_box())
 	t.set_type_variation("BarPanel", "PanelContainer")

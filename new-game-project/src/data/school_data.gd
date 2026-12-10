@@ -11,3 +11,4 @@ extends Resource
 @export var color: Color
 @export var sprite: Texture2D
 @export var avatar: Texture2D
+@export var sfx_name := ""

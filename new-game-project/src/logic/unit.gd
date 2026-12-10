@@ -27,6 +27,8 @@ var sprite: Sprite2D
 var _half_h := 25.0
 var foot_offset := Vector2(0, 20)
 
+var sfx_name := ""
+
 var data: DiscipleData = null
 
 var skills: Array[String] = [] # Id các skill unit sở hữu
@@ -318,3 +320,8 @@ func show_floating_text(text: String, text_color: Color) -> void:
 	t.tween_property(label, "global_position:y", label.global_position.y - 40.0, 0.7)
 	t.tween_property(label, "modulate:a", 0.0, 0.7)
 	t.chain().tween_callback(label.queue_free)
+
+
+# ---------- SFX ----------
+func play_sfx() -> void:
+	AudioManager.play_sfx(sfx_name)

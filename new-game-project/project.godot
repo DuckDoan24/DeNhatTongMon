@@ -24,6 +24,7 @@ NetworkService="*uid://bffxxeuccdvxi"
 SyncService="*uid://c1i7nlg5picgt"
 TutorialManager="*uid://bigqal0xtp2bn"
 Backdrop="*uid://c4vruspulo8de"
+AudioManager="*uid://cfqpu0c2dbd8h"
 
 [display]
 

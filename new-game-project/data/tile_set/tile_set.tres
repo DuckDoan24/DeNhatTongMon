@@ -1,10 +1,16 @@
 [gd_resource type="TileSet" format=3 uid="uid://tcmmu0i12s3f"]
 
+[ext_resource type="Texture2D" uid="uid://coj7a6awbyru2" path="res://assets/tiles/transparent.png" id="1_dbedl"]
 [ext_resource type="Texture2D" uid="uid://6oo4dbjeeytu" path="res://assets/tiles/jungle_path_tile.png" id="3_tsk1i"]
 [ext_resource type="Texture2D" uid="uid://dgytil0u4s0aa" path="res://assets/tiles/mountain_path_tile.png" id="4_esmou"]
 [ext_resource type="Texture2D" uid="uid://csm34c7hhskc5" path="res://assets/tiles/stone_tile.png" id="5_7k1tv"]
 [ext_resource type="Texture2D" uid="uid://dngnip0bkd4sh" path="res://assets/tiles/tournament_tile.png" id="6_vnrrn"]
 [ext_resource type="Texture2D" uid="uid://dd4u37rlmhicj" path="res://assets/tiles/tree_tile.png" id="7_8sde0"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tsk1i"]
+texture = ExtResource("1_dbedl")
+texture_region_size = Vector2i(80, 80)
+0:0/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u8stf"]
 texture = ExtResource("3_tsk1i")
@@ -43,3 +49,4 @@ sources/5 = SubResource("TileSetAtlasSource_ueu5b")
 sources/6 = SubResource("TileSetAtlasSource_rprt8")
 sources/7 = SubResource("TileSetAtlasSource_3krhm")
 sources/8 = SubResource("TileSetAtlasSource_8ypa7")
+sources/1 = SubResource("TileSetAtlasSource_tsk1i")

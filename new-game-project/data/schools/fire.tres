@@ -16,4 +16,5 @@ move_range = 3
 color = Color(0.8784314, 0.47058824, 0.16862746, 1)
 sprite = ExtResource("3_fy8qh")
 avatar = ExtResource("1_wp3rv")
+sfx_name = "fire"
 metadata/_custom_type_script = "uid://vcbkw6q04gis"

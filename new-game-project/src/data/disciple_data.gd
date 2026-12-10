@@ -279,6 +279,7 @@ func to_unit_props() -> Dictionary:
 		"avatar": school.avatar,
 		"skills": skills,
 		"sprite_texture": school.sprite,
+		"sfx_name": school.sfx_name,
 		"data": self,         # Unit giữ tham chiếu tới chính đệ tử này
 	}
 

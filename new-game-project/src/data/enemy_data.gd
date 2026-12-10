@@ -24,4 +24,5 @@ func to_unit_props() -> Dictionary:
 		"color": color,
 		"avatar": avatar,
 		"sprite_texture": sprite,
+		"sfx_name": "monster"
 	}
