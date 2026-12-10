@@ -287,6 +287,8 @@ func in_attack_range(attacker: Unit, target: Unit) -> bool:
 
 
 func _try_attack(attacker: Unit, target: Unit) -> void:
+	if target.team == attacker.team:
+		return
 	if not in_attack_range(attacker, target):
 		target.show_floating_text("Ngoài tầm", Color("#8B9199"))
 		return
