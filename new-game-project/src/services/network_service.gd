@@ -23,7 +23,7 @@ signal auth_changed(logged_in: bool)     # đăng nhập, đăng xuất, hoặc 
 signal session_expired                   # máy chủ báo token hết hạn/bị hủy (đã tự xóa phiên)
 signal connectivity_changed(online: bool)
 
-const DEFAULT_SERVER_URL := "http://127.0.0.1:8000"   # TODO: đổi thành địa chỉ thật (https://...)
+const DEFAULT_SERVER_URL := "https://denhattongmon.onrender.com"   # TODO: đổi thành địa chỉ thật (https://...)
 const SESSION_FILE := "user://account.cfg"
 const REQUEST_TIMEOUT := 10.0            # giây cho mỗi lần gửi
 const MAX_RETRIES_SAFE := 2              # số lần thử lại thêm cho GET khi lỗi mạng hoặc 502/503/504
